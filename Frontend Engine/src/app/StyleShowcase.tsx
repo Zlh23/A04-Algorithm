@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ActionButton, DetailPanel, Disclosure, SelectableCard, SelectMenu, Tabs, type SelectMenuOption } from "@021/frontend-engine-ui/controls";
-import { WorkspaceLayoutProvider, WorkspaceLayoutTree, type WorkspaceSplitDefinition } from "@021/frontend-engine-ui/layout";
+import { ActionButton, DetailPanel, Disclosure, SelectableCard, SelectMenu, Tabs, type SelectMenuOption } from "@a03/workspace-ui";
+import { WorkspaceLayoutProvider, WorkspaceLayoutTree, type WorkspaceSplitDefinition } from "@a03/workspace-ui/layout";
 import { WorkspaceLayoutExample } from "./WorkspaceLayoutExample";
 import { GraphExamples } from "./GraphExamples";
 import { ScrollContentExample } from "./ScrollContentExample";
@@ -45,7 +45,7 @@ const apiItems = [
 ];
 
 function cssForTokens() {
-  return `@import "@021/frontend-engine-ui/theme.css";\n@import "@021/frontend-engine-ui/transparent-scrollbars.css";\n\n/* 019 的颜色系统会在 Domain/Environment 容器上覆写 accent */\n:root {\n${Object.entries(tokens).map(([key, value]) => `  ${key}: ${value};`).join("\n")}\n}\n\n.domain-panel { --domain-accent: var(--color-domain-1); }\n.domain-panel[data-domain="ProjectData"] { --domain-accent: var(--color-domain-7); }`;
+  return `@import "@a03/workspace-ui/theme.css";\n@import "@a03/workspace-ui/transparent-scrollbars.css";\n\n/* 019 的颜色系统会在 Domain/Environment 容器上覆写 accent */\n:root {\n${Object.entries(tokens).map(([key, value]) => `  ${key}: ${value};`).join("\n")}\n}\n\n.domain-panel { --domain-accent: var(--color-domain-1); }\n.domain-panel[data-domain="ProjectData"] { --domain-accent: var(--color-domain-7); }`;
 }
 
 function ApiDetail({ id, css, notice, copy, download }: { id: string; css: string; notice: string; copy: () => void; download: () => void }) {

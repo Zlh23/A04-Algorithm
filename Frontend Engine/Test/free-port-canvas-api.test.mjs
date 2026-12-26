@@ -40,7 +40,7 @@ test("FreePortGraphCanvas exposes host color variables and unified stable-id sel
     readFile(new URL("../../../../Layout/FreePortGraphCanvas.module.css", packageRoot), "utf8"),
   ]);
 
-  assert.ok(packageIndex.statements.some(statement => ts.isExportDeclaration(statement) && statement.moduleSpecifier?.getText(packageIndex) === "\"./layout\""), "package root must expose the layout module");
+  assert.ok(packageIndex.statements.some(statement => ts.isExportDeclaration(statement) && statement.moduleSpecifier?.getText(packageIndex) === "\"./free-port-graph-canvas\""), "package root must expose the FreePort canvas");
   assert.ok(packageIndex.statements.some(statement => ts.isExportDeclaration(statement) && statement.moduleSpecifier?.getText(packageIndex) === "\"./algorithms\""), "package root must expose the algorithm module");
   assert.ok(exportedNames(graphIndex, "./freePortLayoutCacheIdentity").includes("freePortLayoutCacheKey"), "graph index must export the shared FreePort cache identity");
 

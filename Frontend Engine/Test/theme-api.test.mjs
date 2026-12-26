@@ -4,9 +4,9 @@ import test from "node:test";
 
 const root = new URL("../src/", import.meta.url);
 
-test("021 exports one dark semantic theme that hosts can override by palette or Domain accent", async () => {
+test("021 consumes one dark semantic theme that hosts can override by palette or Domain accent", async () => {
   const [theme, manifest, globals, showcase, usage] = await Promise.all([
-    readFile(new URL("ArchitectureEngine/packages/frontend-engine-ui/src/theme.css", root), "utf8"),
+    readFile(new URL(import.meta.resolve("@a03/workspace-ui/theme.css")), "utf8"),
     readFile(new URL("ArchitectureEngine/packages/frontend-engine-ui/package.json", root), "utf8"),
     readFile(new URL("app/globals.css", root), "utf8"),
     readFile(new URL("app/StyleShowcase.tsx", root), "utf8"),
@@ -14,8 +14,8 @@ test("021 exports one dark semantic theme that hosts can override by palette or 
   ]);
   const exports = JSON.parse(manifest).exports;
 
-  assert.equal(exports["./theme.css"], "./src/theme.css", "theme stylesheet is a public package resource");
-  assert.match(globals, /@import\s+"@021\/frontend-engine-ui\/theme\.css"/);
+  assert.equal(exports["./theme.css"], undefined);
+  assert.match(globals, /@import\s+"@a03\/workspace-ui\/theme\.css"/);
   assert.match(theme, /color-scheme:\s*dark/);
   assert.match(theme, /--ui-canvas:\s*#18181b/);
   assert.match(theme, /--ui-surface:\s*#11151b/);
@@ -27,7 +27,7 @@ test("021 exports one dark semantic theme that hosts can override by palette or 
   assert.match(theme, /--fe-free-port-background:\s*var\(--ui-surface\)/);
   assert.match(theme, /--ui-scroll-track-opacity:\s*0/);
   assert.match(theme, /--ui-scroll-thumb-hover-opacity:\s*\.62/);
-  assert.match(showcase, /@021\/frontend-engine-ui\/theme\.css/);
+  assert.match(showcase, /@a03\/workspace-ui\/theme\.css/);
   assert.match(showcase, /--domain-accent/);
   assert.match(usage, /--color-domain-\*/);
   assert.doesNotMatch(showcase, /"--ui-canvas": "#f3f1ec"/);

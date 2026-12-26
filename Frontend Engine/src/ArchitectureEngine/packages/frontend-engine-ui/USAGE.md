@@ -1,20 +1,20 @@
-# Reusable UI package
+# Graph canvases and algorithms
 
-`@021/frontend-engine-ui` contains React building blocks for Next.js projects. The included `theme.css` establishes the shared dark theme used by the 021 pages and matches 019's dark surfaces and text contrast. Hosts can override semantic tokens globally or on a component subtree; graph node and edge identity colors remain data-driven.
+`@021/frontend-engine-ui` provides graph canvases and algorithms. Install @a03/workspace-ui for the controls and layout. Its `theme.css` establishes the shared dark theme used by the 021 pages and matches 019's dark surfaces and text contrast. Hosts can override semantic tokens globally or on a component subtree; graph node and edge identity colors remain data-driven.
 
 The public API catalog at `/style-showcase` has one entry per public component or stylesheet export: `WorkspaceLayout`, `Tabs`, `SelectMenu`, `ScrollFadeViewport`, `SelectableCard`, `DetailPanel`, `Disclosure`, `ActionButton`, `GraphCanvas`, `FreePortGraphCanvas`, `Graph Layout Client`, and `Theme CSS`. Each entry has its own readable example space. Workspace layout is one Provider/Tree API. Graph algorithms, route diagnostics, ModuCut, and fan-out examples stay inside the graph API spaces because they describe those APIs' behavior.
 
 ## Package entry points
 
-Import the workspace layout tree from `@021/frontend-engine-ui/layout`. This entry exports only `WorkspaceLayoutProvider`, `WorkspaceLayoutTree`, and their layout state/definition types. It does not load or re-export either graph canvas. Import `GraphCanvas` from `@021/frontend-engine-ui/graph-canvas`, and `FreePortGraphCanvas` from `@021/frontend-engine-ui/free-port-graph-canvas`. Graph data types and layout algorithms come from `@021/frontend-engine-ui/algorithms`; controls come from `@021/frontend-engine-ui/controls`. The package root is an aggregate entry point when a host intentionally wants several APIs together.
+Import the workspace layout tree from `@a03/workspace-ui/layout`. This entry exports only `WorkspaceLayoutProvider`, `WorkspaceLayoutTree`, and their layout state/definition types. It does not load or re-export either graph canvas. Import `GraphCanvas` from `@021/frontend-engine-ui/graph-canvas`, and `FreePortGraphCanvas` from `@021/frontend-engine-ui/free-port-graph-canvas`. Graph data types and layout algorithms come from `@021/frontend-engine-ui/algorithms`; controls come from `@a03/workspace-ui`. The package root is an aggregate entry point when a host intentionally wants several APIs together.
 
 ## Transparent scrollbars
 
-Import `@021/frontend-engine-ui/transparent-scrollbars.css` once from the host application's root stylesheet entry to apply the shared scrollbar appearance to native scroll containers. Scroll tracks and corners stay transparent; the thumb remains visible and gains contrast on hover and active drag. The browser continues to provide scrolling, pointer dragging, touchpad/touch, and keyboard behavior. The stylesheet is opt-in and does not change overflow or layout.
+Import `@a03/workspace-ui/transparent-scrollbars.css` once from the host application's root stylesheet entry to apply the shared scrollbar appearance to native scroll containers. Scroll tracks and corners stay transparent; the thumb remains visible and gains contrast on hover and active drag. The browser continues to provide scrolling, pointer dragging, touchpad/touch, and keyboard behavior. The stylesheet is opt-in and does not change overflow or layout.
 
 ## Shared dark theme and color API
 
-Import `@021/frontend-engine-ui/theme.css` once at the host application's root. It supplies dark surface, text, border, accent, focus, component-state, graph-canvas, fade, and scrollbar tokens. `theme.css` and `transparent-scrollbars.css` are separate opt-in resources; import the theme to enable the default colors and import scrollbar styling when the host wants the package's transparent native scrollbar treatment.
+Import `@a03/workspace-ui/theme.css` once at the host application's root. It supplies dark surface, text, border, accent, focus, component-state, graph-canvas, fade, and scrollbar tokens. `theme.css` and `transparent-scrollbars.css` are separate opt-in resources; import the theme to enable the default colors and import scrollbar styling when the host wants the package's transparent native scrollbar treatment.
 
 The `--ui-*` variables are the host palette: `--ui-canvas`, `--ui-surface`, `--ui-surface-raised`, and `--ui-surface-recessed`; `--ui-text` and `--ui-text-muted`; `--ui-border` and `--ui-border-strong`; `--ui-accent` and `--ui-accent-subtle`; status colors; spacing/radius/shadow; and separate scrollbar thumb opacity values. The `--fe-*` variables tune a component's semantic roles: `--fe-tab-*`, `--fe-select-*`, `--fe-card-*`, `--fe-detail-*`, `--fe-disclosure-*`, `--fe-action-*`, `--fe-splitter-*`, `--fe-fade-*`, and `--fe-graph-*`. Defaults connect component tokens to `--ui-*` tokens, so changing the palette updates the whole package. Set a `--fe-*` value on a wrapper to override just that control subtree.
 
@@ -38,7 +38,7 @@ For per-Domain or per-Environment colors, define `--domain-accent` on the matchi
 
 ## Build one usable workspace
 
-Import `WorkspaceLayoutProvider` and `WorkspaceLayoutTree` from `@021/frontend-engine-ui/layout`; import controls used inside the regions from `@021/frontend-engine-ui/controls`.
+Import `WorkspaceLayoutProvider` and `WorkspaceLayoutTree` from `@a03/workspace-ui/layout`; import controls used inside the regions from `@a03/workspace-ui`.
 
 Use `WorkspaceLayoutProvider` and `WorkspaceLayoutTree` as the workbench structure. Define the navigation, editor, and activity regions in one nested split tree; the tree creates its accessible dividers between those regions. Put `Tabs`, `SelectMenu`, and `ScrollFadeViewport` inside the regions they serve. This makes separators part of the working layout and gives each control a place in the same workflow, instead of displaying isolated control cards. Persist the provider's `{ splits }` value in host storage and give every split a stable `id`.
 
@@ -72,8 +72,8 @@ The components that support styling expose scoped class hooks. For `ScrollFadeVi
 The live unified theme can be previewed from `/style-showcase` → **Theme CSS**. Import the theme and transparent scrollbar resources from the host's root stylesheet:
 
 ```css
-@import "@021/frontend-engine-ui/transparent-scrollbars.css";
-@import "@021/frontend-engine-ui/theme.css";
+@import "@a03/workspace-ui/transparent-scrollbars.css";
+@import "@a03/workspace-ui/theme.css";
 ```
 
 The theme defines the `--ui-*` host palette and component tokens. Keep it at the host's root to share defaults; define `--domain-accent` or selected `--fe-*` variables on a component wrapper for local colors. Scrollbar track opacity remains `0` (transparent); thumb opacity is controlled separately by `--ui-scroll-thumb-opacity`, `--ui-scroll-thumb-hover-opacity`, and `--ui-scroll-thumb-active-opacity`. Fade color and opacity are separate: `--fe-fade-background` supplies the local surface and the fade gradient ends at `transparent`.
@@ -81,7 +81,7 @@ The theme defines the `--ui-*` host palette and component tokens. Keep it at the
 `GraphCanvas` accepts the exported `--fe-graph-*` variables and also supports per-instance `className`, `svgClassName`, and `style`. `FreePortGraphCanvas` accepts per-instance `className` and `style` for frame and control colors; graph node and edge colors remain supplied by graph data. The theme supplies UI tokens, not host data or a complete application shell.
 
 ```tsx
-import { ScrollFadeViewport, SelectMenu } from "@021/frontend-engine-ui/controls";
+import { ScrollFadeViewport, SelectMenu } from "@a03/workspace-ui";
 
 <ScrollFadeViewport
   className="activity"

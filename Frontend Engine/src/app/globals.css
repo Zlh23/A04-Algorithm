@@ -1,5 +1,5 @@
-@import "@021/frontend-engine-ui/transparent-scrollbars.css";
-@import "@021/frontend-engine-ui/theme.css";
+@import "@a03/workspace-ui/transparent-scrollbars.css";
+@import "@a03/workspace-ui/theme.css";
 
 :root {
   color-scheme: dark;

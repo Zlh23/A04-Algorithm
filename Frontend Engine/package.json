@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@021/frontend-engine-ui": "0.1.0",
+    "@a03/workspace-ui": "file:vendor/a03/a03-workspace-ui-1.0.0.tgz",
     "next": "16.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0"
