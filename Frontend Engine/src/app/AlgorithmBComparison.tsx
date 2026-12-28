@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FreePortGraphCanvas } from "@021/frontend-engine-ui/free-port-graph-canvas";
-import { freePortLayoutSnapshotKey, type FreePortLayoutResult } from "@021/frontend-engine-ui/algorithms";
+import { FreePortGraphCanvas } from "@a04/algorithm/free-port-graph-canvas";
+import { freePortLayoutSnapshotKey, type FreePortLayoutResult } from "@a04/algorithm/algorithms";
 import { ALGORITHM_B_EXAMPLE_SEARCH, algorithmBExamples } from "./algorithmBExamples";
 import { requestAlgorithmBLayout, type BackendLayout } from "./algorithmBJobClient";
 import { AlgorithmStageTimings } from "./AlgorithmStageTimings";

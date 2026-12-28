@@ -10,7 +10,7 @@ export default function ModuCutRouteReproductionPage() {
     <section className={styles.algorithmBPageIntro}>
       <span className={styles.sectionIndex}>回归场景 / 024 MODUCUT</span>
       <h1>ModuCut 后端<em>路由复现</em></h1>
-      <p>复现 024 提供的 Windows Backend Environment 图，检查所有关系、硬线距约束与允许的交叉如何在 021 Algorithm B 中展示。</p>
+      <p>复现 024 提供的 Windows Backend Environment 图，检查所有关系、硬线距约束与允许的交叉如何在 A04 Algorithm B 中展示。</p>
     </section>
     <AlgorithmBComparison initialExampleId="moducut-backend-route-failure" />
   </main>;

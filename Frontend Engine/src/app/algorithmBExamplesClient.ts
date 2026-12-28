@@ -1,4 +1,4 @@
-import type { FreePortGraph } from "@021/frontend-engine-ui/algorithms";
+import type { FreePortGraph } from "@a04/algorithm/algorithms";
 import type { BackendLayout } from "./algorithmBJobClient";
 
 export type AlgorithmBExampleSnapshot = {

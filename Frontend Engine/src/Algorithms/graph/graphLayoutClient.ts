@@ -51,7 +51,7 @@ class GraphLayoutClient {
   private destroyed = false;
 
   constructor() {
-    this.worker = new Worker(new URL("./graphLayout.worker.ts", import.meta.url), { type: "module", name: `021-graph-layout-${this.clientId}` });
+    this.worker = new Worker(new URL("./graphLayout.worker.ts", import.meta.url), { type: "module", name: `a04-graph-layout-${this.clientId}` });
     this.worker.addEventListener("message", this.onMessage);
     this.worker.addEventListener("error", this.onError);
     this.worker.addEventListener("messageerror", this.onMessageError);

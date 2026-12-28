@@ -47,7 +47,7 @@ for (let attempt = 0; attempt < 180 && !shuttingDown; attempt += 1) {
   try {
     const response = await fetch(`${backendUrl}/health`, { signal: AbortSignal.timeout(1000), cache: "no-store" });
     const health = await response.json();
-    if (response.ok && health.service === "021-algorithm-b-node-backend" && health.ready && health.algorithm === "B") { ready = true; break; }
+    if (response.ok && health.service === "a04-algorithm-b-node-backend" && health.ready && health.algorithm === "B") { ready = true; break; }
   } catch {}
   await delay(500);
 }

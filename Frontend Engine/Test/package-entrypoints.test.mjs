@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const packageRoot = new URL("../src/ArchitectureEngine/packages/frontend-engine-ui/", import.meta.url);
+const packageRoot = new URL("../src/ArchitectureEngine/packages/algorithm/", import.meta.url);
 const read = path => readFile(new URL(path, packageRoot), "utf8");
 
-test("021 exposes graph entries and leaves workspace UI to A03", async () => {
+test("A04 exposes independent graph entries without a workspace UI dependency", async () => {
   const [manifestText, graphCanvas, freePortCanvas, root, usage] = await Promise.all([
     read("package.json"),
     read("src/graph-canvas.ts"),
@@ -25,7 +25,19 @@ test("021 exposes graph entries and leaves workspace UI to A03", async () => {
   assert.doesNotMatch(freePortCanvas, /(?<!FreePort)GraphCanvas/);
   assert.match(root, /\.\/graph-canvas/);
   assert.match(root, /\.\/free-port-graph-canvas/);
-  assert.match(usage, /@a03\/workspace-ui\/layout/);
-  assert.match(usage, /@021\/frontend-engine-ui\/graph-canvas/);
-  assert.match(usage, /@021\/frontend-engine-ui\/free-port-graph-canvas/);
+  assert.match(usage, /@a04\/algorithm\/graph-canvas/);
+  assert.match(usage, /@a04\/algorithm\/free-port-graph-canvas/);
+  assert.doesNotMatch(usage, /@a03\/workspace-ui/);
+});
+
+test("the demo and packed graph consumers do not depend on A03", async () => {
+  const manifest = JSON.parse(await read("package.json"));
+  assert.equal(manifest.name, "@a04/algorithm");
+  assert.deepEqual(Object.keys(manifest.dependencies), ["elkjs"]);
+  const demoManifest = JSON.parse(await readFile(new URL("../../package.json", import.meta.url), "utf8"));
+  assert.equal(demoManifest.dependencies?.["@a03/workspace-ui"], undefined);
+  assert.equal(demoManifest.devDependencies?.["@a03/workspace-ui"], undefined);
+  for (const entry of Object.values(manifest.exports)) {
+    assert.doesNotMatch(await read(entry), /@a03|WorkspaceLayout|Controls/);
+  }
 });

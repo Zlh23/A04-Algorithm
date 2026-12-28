@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   distDir: process.env.FE_TEST_DIST_DIR || ".next",
   cacheComponents: true,
   partialPrefetching: true,
-  transpilePackages: ["@021/frontend-engine-ui"],
+  transpilePackages: ["@a04/algorithm"],
 };
 
 export default nextConfig;

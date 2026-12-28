@@ -250,7 +250,7 @@ async function handle(request, response) {
   const url = new URL(request.url || "/", `http://${request.headers.host || `${host}:${port}`}`);
   const method = request.method || "GET";
   if (url.pathname === "/health" && method === "GET") {
-    return json(response, 200, { service: "021-algorithm-b-node-backend", buildVersion: "0.8.0", algorithm: "B", ready: Boolean(executor && !workerError), executor, error: workerError });
+    return json(response, 200, { service: "a04-algorithm-b-node-backend", buildVersion: "0.8.0", algorithm: "B", ready: Boolean(executor && !workerError), executor, error: workerError });
   }
   if (url.pathname === "/v1/algorithm-b/examples" && method === "GET") {
     return json(response, 200, { examples: exampleSnapshots() });

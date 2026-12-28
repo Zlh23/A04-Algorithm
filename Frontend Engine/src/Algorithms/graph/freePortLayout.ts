@@ -11,7 +11,7 @@ import {
 } from "./freePortCore/freePortGraph.ts";
 import type { FreePortGraph } from "./freePortCore/freePortTypes.ts";
 
-export const FREE_PORT_LAYOUT_ALGORITHM = "021-algorithm-b-gpu-v11" as const;
+export const FREE_PORT_LAYOUT_ALGORITHM = "a04-algorithm-b-gpu-v11" as const;
 export type FreePortLayoutSnapshot = {
   key: string;
   result: import("./freePortCore/freePortTypes.ts").FreePortLayoutResult;
@@ -34,7 +34,7 @@ export function freePortLayoutSnapshotKey(graph: FreePortGraph): string {
   // shared target branches. Keep unrelated single-target snapshots reusable.
   const algorithm = routedGraph.edges.some(edge => freePortEdgeTargets(edge).length > 1)
     ? FREE_PORT_LAYOUT_ALGORITHM
-    : "021-algorithm-b-gpu-v6";
+    : "a04-algorithm-b-gpu-v6";
   const source = stableLayoutJson({ algorithm, graph: routedGraph, spacing, seed: 90210, population: 512, generations: 6, finalists: 8 });
   let hash = 2166136261;
   for (let index = 0; index < source.length; index += 1) hash = Math.imul(hash ^ source.charCodeAt(index), 16777619);

@@ -7,7 +7,7 @@ import { analyzeOrthogonalRouteSet } from "../src/Algorithms/graph/freePortCore/
 import { externalNodeFlowSidePreference } from "../src/Algorithms/graph/algorithmGpu/freePortLayoutGpu.ts";
 import { buildAlgorithmBExamples } from "../src/app/algorithmBExamples.shared.mjs";
 
-test("024 ModuCut Windows Backend failure fixture preserves the full 021 topology", async () => {
+test("024 ModuCut Windows Backend failure fixture preserves the full A04 topology", async () => {
   const project = JSON.parse(await readFile(new URL("./fixtures/project-graph-019.json", import.meta.url), "utf8"));
   const fixture = JSON.parse(await readFile(new URL("./fixtures/moducut-backend-route-failure.json", import.meta.url), "utf8"));
   const capturedBackend = JSON.parse(await readFile(new URL("./fixtures/superwork-backend-019.json", import.meta.url), "utf8"));

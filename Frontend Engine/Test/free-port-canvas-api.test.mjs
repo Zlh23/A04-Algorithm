@@ -4,7 +4,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
-const packageRoot = new URL("../src/ArchitectureEngine/packages/frontend-engine-ui/src/", import.meta.url);
+const packageRoot = new URL("../src/ArchitectureEngine/packages/algorithm/src/", import.meta.url);
 
 async function source(relativePath, scriptKind = ts.ScriptKind.TS) {
   const fileName = fileURLToPath(new URL(relativePath, packageRoot));

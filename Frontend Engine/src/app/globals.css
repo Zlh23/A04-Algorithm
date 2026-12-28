@@ -1,8 +1,14 @@
-@import "@a03/workspace-ui/transparent-scrollbars.css";
-@import "@a03/workspace-ui/theme.css";
-
 :root {
   color-scheme: dark;
+  --ui-canvas: #18181b;
+  --ui-surface: #11151b;
+  --ui-surface-raised: #161b22;
+  --ui-surface-recessed: #0d1117;
+  --ui-text: #f4f4f5;
+  --ui-text-muted: #8b949e;
+  --ui-border: #30363d;
+  --ui-accent: #7dd3fc;
+  --ui-accent-subtle: rgb(125 211 252 / 12%);
   background: var(--ui-canvas);
   color: var(--ui-text);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans CJK SC", sans-serif;
@@ -19,6 +25,8 @@
   --color-distribution-11: #ccebc5;
   --color-distribution-12: #ffed6f;
 }
+
+* { scrollbar-color: #626b76 transparent; scrollbar-width: thin; }
 
 html {
   height: 100%;

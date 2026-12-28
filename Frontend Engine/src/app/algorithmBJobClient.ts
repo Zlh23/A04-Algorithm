@@ -21,7 +21,7 @@ export type BackendLayout = {
   diagnostics: ReturnType<typeof import("../Algorithms/graph/algorithmGpu/adaptiveLayout").diagnostics>;
   contractVersion: number;
   algorithm: string;
-  result: import("@021/frontend-engine-ui").FreePortLayoutResult;
+  result: import("@a04/algorithm").FreePortLayoutResult;
   elapsedMs: number;
   gpuDevice: string;
   gpuElapsedMs: number;

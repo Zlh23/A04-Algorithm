@@ -4,7 +4,7 @@ import "./globals.css";
 import { CapabilityNavigation } from "./CapabilityNavigation";
 
 export const metadata: Metadata = {
-  title: "021 Frontend Architecture Engine",
+  title: "A04 A04 Algorithm",
   description: "提供可直接复用、又能按需扩展的前端组件与项目基础结构。",
 };
 

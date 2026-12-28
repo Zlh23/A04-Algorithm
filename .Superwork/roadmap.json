@@ -4,8 +4,8 @@
     "milestones": [
       {
         "id": "frontend-engine-direction",
-        "title": "建立可嵌入、可扩展的前端基础框架",
-        "details": "提供可在不同项目中直接复用的前端组件与基础结构。默认约定帮助快速启动，但允许消费项目按需扩展；框架自身可逐步增加轻量检查。消费项目将 021 作为 GitHub 子项目集成，在本地验证改动，并把通用改进贡献回 021。",
+        "title": "提供独立的图算法与画布",
+        "details": "A04 维护图布局、布线、Worker 和两种 React 画布，通过独立的 @a04/algorithm 包交付给 B01。演示站由 A04 使用本地样式和浏览器原生控件提供，不依赖其他 A 项目。",
         "status": "current"
       },
       {
@@ -25,6 +25,12 @@
         "title": "按布局、控件、算法划分 021 Domain",
         "details": "将前端架构边界明确拆为 Layout、Controls、Algorithms 三个 Domain；同一 npm 包作为分发入口，公开模块和内部源码分别落在对应职责下。019 通过布局模块消费，项目功能保持不变。",
         "status": "completed"
+      },
+      {
+        "id": "a04-algorithm",
+        "title": "迁移 A04 Algorithm",
+        "details": "图算法与画布独立导出，不依赖 A03，验证打包和示例。",
+        "status": "current"
       }
     ]
   },
@@ -37,7 +43,8 @@
         "frontend-engine-direction",
         "moducut-layout-diagnostics-fix",
         "real-project-graph-route-feasibility",
-        "workspace-layout-public-module"
+        "workspace-layout-public-module",
+        "a04-algorithm"
       ],
       "tasks": [
         {
@@ -103,13 +110,13 @@
         },
         {
           "id": "separate-layout-tree-from-graph-canvas-api",
-          "title": "拆分布局树与图画布公开入口",
-          "details": "修正 frontend-engine-ui 的 ./layout 入口，把 WorkspaceLayoutProvider/WorkspaceLayoutTree 与 GraphCanvas/FreePortGraphCanvas 图画布 API 分开导出；为各自的图画布 API 提供明确独立入口，并同步包文档和测试。",
+          "title": "历史：演示站曾接入 A03 控件",
+          "details": "该历史任务记录演示站此前接入 A03 通用控件的实现。此实现已由后续任务“移除 A04 对 A03 的依赖”替换；A04 当前演示站使用自有样式和浏览器原生控件。",
           "milestoneIds": [
             "workspace-layout-public-module"
           ],
           "acceptanceCriteria": [
-            "@021/frontend-engine-ui/layout 只公开 WorkspaceLayoutProvider、WorkspaceLayoutTree 及其布局定义/持久化类型，不导出 GraphCanvas 或 FreePortGraphCanvas。",
+            "历史验收记录：当时通用控件与工作台布局接入 A03，图画布与算法仍由 A04 提供。后续任务已移除演示站对 A03 的依赖。",
             "GraphCanvas 与 FreePortGraphCanvas 分别拥有独立且明确的 package subpath 入口，组件与类型都从对应入口导出。",
             "根入口和 API 展台仍按既定设计公开并展示各 API；布局 API 页面不再把关系图画布混入布局树。",
             "USAGE 逐一写明布局树、GraphCanvas 和 FreePortGraphCanvas 的导入路径与边界。",
@@ -139,6 +146,107 @@
           "acceptanceEvidence": [
             "任务测试全部通过。Run ID b449fabf-0642-43a3-b7fa-c5597b7fe4b9",
             "里程碑本机验收通过。Run ID 9c5006d8-9ae8-4a0e-a7f1-8b8618094237"
+          ]
+        },
+        {
+          "id": "use-a03",
+          "title": "迁移 A03 通用界面",
+          "details": "通用控件及布局使用 A03，图画布和算法由 021 提供，构建和回归验证",
+          "milestoneIds": [
+            "frontend-engine-direction"
+          ],
+          "acceptanceCriteria": [
+            "通用控件及布局使用 A03，图画布和算法由 021 提供，构建和回归验证"
+          ],
+          "status": "completed",
+          "relatedDocuments": [],
+          "testTargets": [
+            {
+              "kind": "domain",
+              "id": "layout"
+            },
+            {
+              "kind": "domain",
+              "id": "controls"
+            }
+          ],
+          "acceptanceEvidence": [
+            "已迁移全套控件、主题与布局，图画布和算法保留。独立安装、生产构建与 3 项包接口测试通过。",
+            "任务测试全部通过。Run ID 61a0376f-46cc-4bca-9548-f44fdac52336"
+          ]
+        },
+        {
+          "id": "a04-algorithm",
+          "title": "迁移 A04 Algorithm",
+          "details": "图算法与画布独立导出，不依赖 A03，验证打包和示例。",
+          "milestoneIds": [
+            "a04-algorithm"
+          ],
+          "acceptanceCriteria": [
+            "图算法与画布独立导出，不依赖 A03，验证打包和示例。"
+          ],
+          "status": "completed",
+          "relatedDocuments": [],
+          "testTargets": [
+            {
+              "kind": "domain",
+              "id": "layout"
+            },
+            {
+              "kind": "domain",
+              "id": "algorithms"
+            }
+          ],
+          "acceptanceEvidence": [
+            "@a04/algorithm 0.1.0 打包及 SHA-256 校验成功。独立入口无 A03 依赖，示例工作台类型检查、生产构建和包入口测试通过。",
+            "任务测试全部通过。Run ID 8035bcb8-9dbb-4741-877d-2dda68d59ae4"
+          ]
+        },
+        {
+          "id": "remove-a03-dependency",
+          "title": "移除 A04 对 A03 的依赖",
+          "details": "A04 项目与演示站不依赖 A03。用浏览器原生控件和 A04 自有样式提供简单演示前端；移除 A03 包依赖、源码导入、主题资源引用及其安装资产。算法画布包继续独立交付。",
+          "milestoneIds": [
+            "frontend-engine-direction"
+          ],
+          "acceptanceCriteria": [
+            "A04 根项目及其演示站不声明或导入 @a03/workspace-ui，也不需要 A03 的本地包资产即可安装、类型检查、测试和构建。",
+            "图算法与画布演示保留可用交互，简单导航、选择和分栏由 A04 自有实现或浏览器原生控件提供。",
+            "@a04/algorithm 打包内容保持独立，所有包入口和 CSS/Worker 资源均不引用 A03。",
+            "Superwork 项目、Environment、Domain、工作流与当前 Plan 不再将 A03 作为 A04 的运行或开发依赖；相关依赖关系诊断通过。",
+            "A04 全部未完成/过期登记测试、类型检查、生产构建及算法包校验通过。"
+          ],
+          "status": "completed",
+          "relatedDocuments": [
+            {
+              "kind": "domain",
+              "id": "layout"
+            },
+            {
+              "kind": "domain",
+              "id": "controls"
+            },
+            {
+              "kind": "domain",
+              "id": "algorithms"
+            }
+          ],
+          "testTargets": [
+            {
+              "kind": "domain",
+              "id": "layout"
+            },
+            {
+              "kind": "domain",
+              "id": "controls"
+            },
+            {
+              "kind": "domain",
+              "id": "algorithms"
+            }
+          ],
+          "acceptanceEvidence": [
+            "任务测试全部通过。Run ID 44ed3db3-0a38-4e42-bb7e-11ad9007b3f7"
           ]
         }
       ]

@@ -1,5 +1,5 @@
 {
-  "name": "frontend-engine-env",
+  "name": "a04-showcase",
   "version": "0.1.0",
   "private": true,
   "workspaces": [
@@ -13,11 +13,11 @@
     "backend:start": "node \"Backend Engine/Node Backend/server.mjs\"",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types Test/run-tests.mjs"
+    "test": "node --experimental-strip-types Test/run-tests.mjs",
+    "pack:algorithm": "node scripts/pack-algorithm.mjs"
   },
   "dependencies": {
-    "@021/frontend-engine-ui": "0.1.0",
-    "@a03/workspace-ui": "file:vendor/a03/a03-workspace-ui-1.0.0.tgz",
+    "@a04/algorithm": "0.1.0",
     "next": "16.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0"
