@@ -1,4 +1,4 @@
-import type { FreePortGraph, FreePortLayoutResult } from "./freePortLayout";
+import type { FreePortGraph, FreePortLayoutResult, FreePortTargetBounds } from "./freePortLayout";
 import type { AlgorithmGpuResult, GpuLayoutProgress } from "./algorithmGpu/freePortLayoutGpu.ts";
 
 type LayoutResponse = { progress?: GpuLayoutProgress; result?: AlgorithmGpuResult; error?: string };
@@ -8,7 +8,7 @@ let layoutQueue: Promise<void> = Promise.resolve();
 /** Run free-port placement and route optimization in an isolated browser Worker. */
 export function calculateFreePortLayoutInWorker(
   graph: FreePortGraph,
-  options: { spacing: number; seed: number; population: number; generations: number; finalists: number },
+  options: { spacing: number; targetBounds?: FreePortTargetBounds; seed: number; population: number; generations: number; finalists: number; maxRuntimeMs?: number },
   signal?: AbortSignal,
   onProgress?: (progress: GpuLayoutProgress) => void,
 ): Promise<FreePortLayoutResult> {
@@ -18,7 +18,7 @@ export function calculateFreePortLayoutInWorker(
 /** Run Algorithm B in a browser Worker and retain device, timing, and search metrics. */
 export function calculateFreePortLayoutDetailedInWorker(
   graph: FreePortGraph,
-  options: { spacing: number; seed: number; population: number; generations: number; finalists: number },
+  options: { spacing: number; targetBounds?: FreePortTargetBounds; seed: number; population: number; generations: number; finalists: number; maxRuntimeMs?: number },
   signal?: AbortSignal,
   onProgress?: (progress: GpuLayoutProgress) => void,
 ): Promise<AlgorithmGpuResult> {
@@ -29,7 +29,7 @@ export function calculateFreePortLayoutDetailedInWorker(
 
 function runLayoutWorker(
   graph: FreePortGraph,
-  options: { spacing: number; seed: number; population: number; generations: number; finalists: number },
+  options: { spacing: number; targetBounds?: FreePortTargetBounds; seed: number; population: number; generations: number; finalists: number; maxRuntimeMs?: number },
   signal?: AbortSignal,
   onProgress?: (progress: GpuLayoutProgress) => void,
 ): Promise<AlgorithmGpuResult> {

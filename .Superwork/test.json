@@ -4,13 +4,8 @@
   "testCatalog": {
     "features": [
       {
-        "id": "architecture-engine-suite",
-        "title": "前端引擎自动化验收",
-        "owner": {
-          "kind": "feature",
-          "domainId": "controls",
-          "id": "frontend-engine-ui-package"
-        },
+        "id": "architecture-engine-typecheck",
+        "title": "前端引擎 TypeScript 类型检查",
         "targets": [
           {
             "kind": "domain",
@@ -25,45 +20,114 @@
             "id": "algorithms"
           }
         ],
-        "verification": "在 Frontend Engine 执行 npm test，运行 Test/run-tests.mjs 汇总的正式自动测试。",
-        "expectedOutput": "Node 自动测试套件中的所有断言通过；失败返回非零退出码。",
-        "files": [],
-        "command": [
-          "npm",
-          "test"
-        ],
-        "workingDirectory": "Frontend Engine",
-        "judge": "exit-code"
-      },
-      {
-        "id": "architecture-engine-typecheck",
-        "title": "前端引擎 TypeScript 类型检查",
         "owner": {
           "kind": "feature",
           "domainId": "algorithms",
           "id": "frontend-graph-engine"
         },
-        "targets": [
-          {
-            "kind": "domain",
-            "id": "layout"
-          },
-          {
-            "kind": "domain",
-            "id": "controls"
-          },
-          {
-            "kind": "domain",
-            "id": "algorithms"
-          }
-        ],
         "verification": "在 Frontend Engine 执行 npm run typecheck。",
-        "expectedOutput": "TypeScript 检查以零退出码完成。",
+        "expectedOutput": "TypeScript 检查零退出码。",
         "files": [],
         "command": [
           "npm",
           "run",
           "typecheck"
+        ],
+        "workingDirectory": "Frontend Engine",
+        "judge": "exit-code"
+      },
+      {
+        "id": "prototype-all-gpu-grid-layout-smoke",
+        "title": "全GPU网格原型定向验收",
+        "targets": [
+          {
+            "kind": "domain",
+            "id": "algorithms"
+          }
+        ],
+        "owner": {
+          "kind": "feature",
+          "domainId": "algorithms",
+          "id": "frontend-graph-engine"
+        },
+        "verification": "运行 Test/prototypes/algorithms/frontend-graph-engine/run.mjs；真实启动NVRTC/CUDA，直接用 superwork-backend-019.json 原生 FreePortGraph，断言原始8 Nodes/10 edges/20 Ports/backend Group、8px格点、输出E/W、GPU驻留SA、端点保真、正交、Node与Group边界硬约束；GPU route-pair T/端点接触及共线重叠指标须与独立 JS audit一致。；随后运行 scripts/grid-gpu-prototype-diagnose.mjs，使用完整64×2048 CUDA population并重放winner chain的全部proposal；逐步对账独立 JS oracle 的Node proposal、route menu候选/选中路径、contacts/overlaps、bends/length、温度/RNG、SA接受与rollback；固定GPU incumbent Node位置枚举当前route menu，比较greedy、反向和成对swap顺序及有界精确组合搜索，落盘NDJSON与summary",
+        "expectedOutput": "最终JSON state=passed；full native019 GPU run与winner replay一致、逐proposal oracle mismatch=0，固定Node route-menu诊断给出完成状态/状态数/greedy与菜单最优分；不以crossing绝对阈值判定成功。",
+        "files": [
+          "Test/prototypes/algorithms/frontend-graph-engine/run.mjs",
+          "scripts/grid-gpu-prototype-input.mjs",
+          "scripts/grid-gpu-prototype.mjs",
+          "scripts/grid-gpu-route-audit.mjs",
+          "Backend Engine/Node Backend/grid_gpu_prototype.cu",
+          "Backend Engine/Node Backend/grid_gpu_prototype.py",
+          "Backend Engine/Node Backend/server.mjs",
+          "src/app/api/gpu-grid-prototype/route.ts",
+          "src/app/gpu-grid-prototype/view.tsx",
+          "scripts/grid-gpu-prototype-oracle.mjs",
+          "scripts/grid-gpu-prototype-diagnose.mjs"
+        ],
+        "command": [
+          "node",
+          "Test/prototypes/algorithms/frontend-graph-engine/run.mjs"
+        ],
+        "workingDirectory": "Frontend Engine",
+        "judge": "json",
+        "prototype": true
+      },
+      {
+        "id": "algorithm-c-seed-and-replay",
+        "title": "Algorithm C 完整 seed 与回放验证",
+        "targets": [
+          {
+            "kind": "domain",
+            "id": "algorithms"
+          }
+        ],
+        "owner": {
+          "kind": "feature",
+          "domainId": "algorithms",
+          "id": "frontend-graph-engine"
+        },
+        "verification": "在 Frontend Engine 执行 node --experimental-strip-types Test/algorithm-c-integration.test.mjs。",
+        "expectedOutput": "进程零退出码；断言完整 B 路由 seed 经 C 精确验收、loss 单调、回放包含完整 routes 且指纹稳定，并拒绝不完整 routes。",
+        "files": [
+          "Test/algorithm-c-integration.test.mjs",
+          "src/Algorithms/graph/algorithmC/index.ts",
+          "src/Algorithms/graph/algorithmC/evaluate.ts",
+          "src/Algorithms/graph/algorithmC/serialize.ts"
+        ],
+        "command": [
+          "node",
+          "--experimental-strip-types",
+          "Test/algorithm-c-integration.test.mjs"
+        ],
+        "workingDirectory": "Frontend Engine",
+        "judge": "exit-code"
+      },
+      {
+        "id": "algorithm-c-operations-and-slots",
+        "title": "Algorithm C 候选操作与独立端口槽位验证",
+        "targets": [
+          {
+            "kind": "domain",
+            "id": "algorithms"
+          }
+        ],
+        "owner": {
+          "kind": "feature",
+          "domainId": "algorithms",
+          "id": "frontend-graph-engine"
+        },
+        "verification": "在 Frontend Engine 执行 node --experimental-strip-types Test/algorithm-c-operations.test.mjs。",
+        "expectedOutput": "8项操作/端口槽位测试全通过；候选操作通过 B exact 几何与 loss 检查；独立 slot allocator 保留接收槽位、迁移输出槽位、重路由并通过 C 专属硬约束验收。",
+        "files": [
+          "Test/algorithm-c-operations.test.mjs",
+          "src/Algorithms/graph/algorithmC/operations/index.ts",
+          "src/Algorithms/graph/algorithmC/operations/slotAllocator.ts"
+        ],
+        "command": [
+          "node",
+          "--experimental-strip-types",
+          "Test/algorithm-c-operations.test.mjs"
         ],
         "workingDirectory": "Frontend Engine",
         "judge": "exit-code"

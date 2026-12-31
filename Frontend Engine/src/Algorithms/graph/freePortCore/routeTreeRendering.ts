@@ -21,6 +21,34 @@ function routeSections(route: PortRoute): PortRouteSection[] {
   return route.sections ?? [{ id: route.id, role: "trunk", points: route.points }];
 }
 
+/**
+ * Attach a rendered source badge to its layout anchor without changing the
+ * route's first bend. The badge tip and port anchor form a short orthogonal
+ * lead-in; dropping the anchor can turn the first bend into a diagonal.
+ */
+export function attachFreePortRouteSource(route: PortRoute, source: PortPoint, anchor = source): PortRoute {
+  let attached = false;
+  const sections = routeSections(route).map(section => {
+    if (attached || section.role !== "trunk" || section.points.length === 0) return section;
+    attached = true;
+    const routeStart = section.points[0];
+    const points: PortPoint[] = [];
+    const append = (point: PortPoint) => {
+      const previous = points.at(-1);
+      if (!previous || Math.abs(previous.x - point.x) > POINT_TOLERANCE || Math.abs(previous.y - point.y) > POINT_TOLERANCE) points.push(point);
+    };
+    append(source);
+    append(anchor);
+    if (Math.abs(anchor.x - routeStart.x) > POINT_TOLERANCE && Math.abs(anchor.y - routeStart.y) > POINT_TOLERANCE) {
+      append({ x: routeStart.x, y: anchor.y });
+    }
+    append(routeStart);
+    section.points.slice(1).forEach(append);
+    return { ...section, points };
+  });
+  return { ...route, sections };
+}
+
 function onSegment(point: PortPoint, start: PortPoint, end: PortPoint): boolean {
   const horizontal = Math.abs(start.y - end.y) <= POINT_TOLERANCE;
   const vertical = Math.abs(start.x - end.x) <= POINT_TOLERANCE;

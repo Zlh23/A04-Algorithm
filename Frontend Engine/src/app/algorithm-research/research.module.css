@@ -1,0 +1,16 @@
+.page { min-height:100vh; background:#f4f6f9; color:#1b2940; padding:24px clamp(16px,4vw,64px); font:14px/1.5 Arial,sans-serif; }
+.page > header,.page > nav,.page > section,.page > footer { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+.page > header { justify-content:space-between; }
+.page h1 { font-size:22px; margin:0; }
+.page small { color:#52647e; font-size:14px; font-weight:400; }
+.page > section { gap:24px; }
+.page > section span:last-child { margin-left:auto; }
+.page > .targetControls { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0 16px; }
+.targetControls button,.targetControls input { border:1px solid #cad4e2; background:white; color:inherit; padding:6px 9px; border-radius:6px; }
+.targetControls input { width:82px; }
+.page > nav button,.page > footer button { border:1px solid #cad4e2; background:white; color:inherit; padding:7px 14px; border-radius:7px; cursor:pointer; }
+.page button[aria-pressed=true] { color:white; background:#224988; }
+.page button:disabled { opacity:.45; cursor:default; }
+.canvas { height:clamp(360px,62vh,900px); border:1px solid #d5dfea; border-radius:12px; overflow:hidden; background:white; margin-bottom:16px; }
+.canvas > * { height:100%; }
+.page > footer input { flex:1; min-width:100px; accent-color:#224988; }

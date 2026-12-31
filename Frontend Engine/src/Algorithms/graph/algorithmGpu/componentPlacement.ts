@@ -82,8 +82,15 @@ export function* componentPlacements(graph: FreePortRoutedGraph, spacing: number
     for (const { source, target, a, b } of pairs) {
       const dx = colOf.get(b)! - colOf.get(a)!;
       const down = y(b) > y(a);
-      sides[source] = (dx || (down ? orientation : -orientation)) > 0 ? "east" : "west";
-      sides[target] = dx ? (dx > 0 ? "west" : "east") : down ? "north" : "south";
+      if (Math.abs(dx) >= Math.abs(positions[b.id].y - positions[a.id].y)) {
+        const forward = dx || (down ? orientation : -orientation);
+        sides[source] = forward > 0 ? "east" : "west";
+        sides[target] = forward > 0 ? "west" : "east";
+      } else {
+        const dy = positions[b.id].y - positions[a.id].y;
+        sides[source] = dx >= 0 ? "east" : "west";
+        sides[target] = dy > 0 ? "north" : "south";
+      }
     }
     // Measure after allocating faces. Counting every input and output as a
     // separate row can more than double the space consumed by a hub.

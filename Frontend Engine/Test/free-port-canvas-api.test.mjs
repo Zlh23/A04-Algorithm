@@ -45,7 +45,7 @@ test("FreePortGraphCanvas exposes host color variables and unified stable-id sel
   assert.ok(exportedNames(graphIndex, "./freePortLayoutCacheIdentity").includes("freePortLayoutCacheKey"), "graph index must export the shared FreePort cache identity");
 
   assert.deepEqual(objectTypeProperties(canvas, "FreePortGraphCanvasProps"), [
-    "graph", "className", "style", "layoutSnapshot", "layoutSnapshotLoading", "layoutSnapshotStatusMessage", "layoutSnapshotFailed",
+    "graph", "spacing", "targetBounds", "className", "style", "layoutSnapshot", "layoutSnapshotLoading", "layoutSnapshotStatusMessage", "layoutSnapshotFailed",
     "layoutAlgorithmId", "layoutAlgorithmLabel", "backgroundGridSize", "ariaLabel", "onSelect", "onLayout",
   ]);
   assert.deepEqual(objectTypeProperties(canvas, "FreePortGraphSelection"), ["kind", "id"]);

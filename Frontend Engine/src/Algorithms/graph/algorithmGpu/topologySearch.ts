@@ -146,24 +146,32 @@ export function* topologyPlacements(graph: FreePortRoutedGraph, spacing: number)
     // otherwise require more lanes than the gap has room for.
     const geometry = geometryFor(graph, index, positions, orders, sides);
     const aligned = { ...positions };
-    const moves = new Map<Node, Map<number, number>>();
+    const moves = new Map<Node, Map<"x" | "y", Map<number, number>>>();
     for (const edge of graph.edges) for (const target of freePortEdgeTargets(edge)) {
       const source = edge.sourcePortId;
-      if (!["east", "west"].includes(sides[source]) || !["east", "west"].includes(sides[target])) continue;
+      const sourceAxis = sides[source] === "east" || sides[source] === "west" ? "y" : "x";
+      const targetAxis = sides[target] === "east" || sides[target] === "west" ? "y" : "x";
+      if (sourceAxis !== targetAxis) continue;
       const a = owner(source), b = owner(target);
       const moving = a.containerGroupId ? b : a;
       if (moving.containerGroupId || a === b) continue;
-      const delta = (geometry.ports[target].y - geometry.ports[source].y) * (moving === a ? 1 : -1);
-      const votes = moves.get(moving) ?? new Map<number, number>();
+      const delta = (geometry.ports[target][sourceAxis] - geometry.ports[source][sourceAxis]) * (moving === a ? 1 : -1);
+      const axes = moves.get(moving) ?? new Map<"x" | "y", Map<number, number>>();
+      const votes = axes.get(sourceAxis) ?? new Map<number, number>();
       votes.set(delta, (votes.get(delta) ?? 0) + 1);
-      moves.set(moving, votes);
+      axes.set(sourceAxis, votes);
+      moves.set(moving, axes);
     }
-    for (const [node, votes] of moves) {
-      const [delta] = [...votes].sort(([a, x], [b, y]) => y - x || Math.abs(a) - Math.abs(b))[0];
+    for (const [node, axes] of moves) {
       const point = positions[node.id];
-      aligned[node.id] = { ...point, y: point.y + delta };
+      const next = { ...point };
+      for (const [axis, votes] of axes) {
+        const [delta] = [...votes].sort(([a, x], [b, y]) => y - x || Math.abs(a) - Math.abs(b))[0];
+        next[axis] += delta;
+      }
+      aligned[node.id] = next;
     }
-    if (Object.keys(aligned).some(id => aligned[id].y !== positions[id].y)) yield { positions: aligned, orders, sides };
+    if (Object.keys(aligned).some(id => aligned[id].x !== positions[id].x || aligned[id].y !== positions[id].y)) yield { positions: aligned, orders, sides };
     yield { positions, orders, sides };
   }
   // For a sparse path or cycle, follow the links around a two-row rectangle.

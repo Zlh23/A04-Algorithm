@@ -16,6 +16,8 @@ export const FREE_PORT_NODE_BADGE_MIN_DIAMETER = 16;
 export const FREE_PORT_OUTPUT_LABEL_FONT_SIZE = 11.5;
 export const FREE_PORT_OUTPUT_LABEL_HEIGHT = 17;
 export const FREE_PORT_NODE_BASE_HEIGHT = 48;
+// The first output label row sits below the Node title header. This is a
+// top-relative content offset, not the vertical center of the Node frame.
 export const FREE_PORT_NODE_PORT_START = 36;
 export const FREE_PORT_GROUP_LABEL_FONT_SIZE = 12;
 /** Treat one avoidable orthogonal turn as a small, explicit route-length cost. */

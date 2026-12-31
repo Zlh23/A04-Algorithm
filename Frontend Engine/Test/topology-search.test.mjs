@@ -7,6 +7,7 @@ import { measureFreePortNodeSize } from "../src/Algorithms/graph/freePortCore/fr
 import { compactnessCost, layoutFreePortGraphGpu } from "../src/Algorithms/graph/algorithmGpu/freePortLayoutGpu.ts";
 import { scoreFreePortCandidatesOnNode } from "../src/Algorithms/graph/algorithmGpu/freePortLayoutNodeScorer.ts";
 import { topologyPlacements } from "../src/Algorithms/graph/algorithmGpu/topologySearch.ts";
+import { routeGpuCandidateWithPortSides } from "../src/Algorithms/graph/algorithmGpu/gpuFinalRouter.ts";
 
 const load = async name => JSON.parse(await readFile(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"));
 const examples = buildAlgorithmBExamples(await load("project-graph-019"), measureFreePortNodeSize, await load("moducut-backend-route-failure"), await load("superwork-backend-019"));
@@ -25,9 +26,31 @@ test("structured candidates cover cyclic and disconnected nodes without moving f
   assert.deepEqual(graph, original);
 });
 
+test("vertical main flow keeps visible output Ports on east/west while target inputs face north", () => {
+  const graph = {
+    nodes: [
+      { id: "source", width: 120, height: 60, groups: [{ id: "source-output", portIds: ["out"], order: "fixed", direction: "output" }] },
+      { id: "target", width: 120, height: 60, groups: [{ id: "target-input", portIds: ["in"], order: "fixed", direction: "input" }] },
+    ],
+    edges: [{ id: "link", sourcePortId: "out", targetPortId: "in" }],
+  };
+  const vertical = routeGpuCandidateWithPortSides(graph, { source: { x: 0, y: 0 }, target: { x: 0, y: 240 } }, 18);
+  assert.ok(vertical?.hard.ok && vertical.routesClearOfNodes);
+  assert.equal(vertical.flowDirection, "vertical");
+  assert.ok(["east", "west"].includes(vertical.sides.out));
+  assert.equal(vertical.sides.in, "north");
+  const rejectedSouthOutput = routeGpuCandidateWithPortSides(graph, { source: { x: 0, y: 0 }, target: { x: 0, y: 240 } }, 18, {}, { out: "south" });
+  assert.equal(rejectedSouthOutput?.sides.out, "east", "even an explicit south proposal is normalized back to an allowed output side");
+  assert.equal(rejectedSouthOutput?.hard.outputSidesClean, true);
+  const horizontal = routeGpuCandidateWithPortSides(graph, { source: { x: 0, y: 0 }, target: { x: 240, y: 0 } }, 18);
+  assert.ok(horizontal?.hard.ok && horizontal.routesClearOfNodes);
+  assert.equal(horizontal.flowDirection, "horizontal");
+  assert.ok(["east", "west"].includes(horizontal.sides.out));
+});
+
 test("Frontend keeps all fanout targets and stays within the bend budget without crossings", async () => {
   const { graph } = examples.find(item => item.id === "frontend");
-  const run = await layoutFreePortGraphGpu(graph, { ...algorithmBExampleSearch, candidateScorer: scoreFreePortCandidatesOnNode });
+  const run = await layoutFreePortGraphGpu(graph, { ...algorithmBExampleSearch, generations: 1024, candidateScorer: scoreFreePortCandidatesOnNode });
   const layout = run.result.optimized;
   assert.ok(run.hardValid && layout.geometryChecks.ok);
   assert.equal(layout.crossings, 0);
@@ -53,6 +76,7 @@ test("live 019 Backend routes both directions and all peer edges before populati
   let feasibleBeforeScoring = false;
   const run = await layoutFreePortGraphGpu(graph, {
     ...algorithmBExampleSearch,
+    generations: 1024,
     onIncumbent: event => {
       if (event.gpuCandidates === 0 && event.result.optimized.geometryChecks.ok) feasibleBeforeScoring = true;
     },
@@ -65,6 +89,9 @@ test("live 019 Backend routes both directions and all peer edges before populati
   assert.ok(run.hardValid && feasibleBeforeScoring);
   const layout = run.result.optimized;
   assert.equal(layout.crossings, 0);
+  for (const node of graph.nodes) for (const group of node.groups) if (group.direction === "output") {
+    for (const portId of group.portIds) assert.ok(["east", "west"].includes(layout.portSides[portId]), `${portId}: visible output Port stays on east/west`);
+  }
   assert.equal(layout.routes.length, graph.edges.length);
   for (const edge of graph.edges) {
     const line = layout.routes.find(r => r.id === edge.id);

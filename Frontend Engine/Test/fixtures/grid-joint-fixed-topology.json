@@ -1,0 +1,376 @@
+{
+  "schemaVersion": 1,
+  "kind": "grid-joint-fixed-topology-test/v1",
+  "source": {
+    "fixturePath": "Test/fixtures/superwork-backend-019.json",
+    "sha256": "5a0e008f52f1a1868ddb07ce81d41c1168178b3135e08e9faab59f881723c558",
+    "variant": "native-019-two-node-one-relation-subgraph"
+  },
+  "case": {
+    "caseId": "grid-joint-fixed-topology-tiny",
+    "sourceGraph": {
+      "nodes": [
+        {
+          "id": "domain:project-data",
+          "label": "ProjectData",
+          "color": "#8b79d6",
+          "width": 118,
+          "height": 92,
+          "groups": [
+            {
+              "id": "outputs:domain%3Aproject-data",
+              "portIds": [
+                "out:domain%3Aproject-data:interface%3Asuperwork-mcp-api",
+                "out:domain%3Aproject-data:interface%3Aproject-data-runtime-services",
+                "out:domain%3Aproject-data:interface%3Afrontend-backend-http-api"
+              ],
+              "portLabels": {
+                "out:domain%3Aproject-data:interface%3Asuperwork-mcp-api": "文档 MCP",
+                "out:domain%3Aproject-data:interface%3Aproject-data-runtime-services": "本地数据服务",
+                "out:domain%3Aproject-data:interface%3Afrontend-backend-http-api": "前后端 API"
+              },
+              "order": "variable",
+              "direction": "output"
+            },
+            {
+              "id": "inputs:domain%3Aproject-data",
+              "portIds": [
+                "in:domain%3Aproject-data:call%3Atask-test-status%3Aproject-data",
+                "in:domain%3Aproject-data:call%3Agithub-history-access%3Aproject-data",
+                "in:domain%3Aproject-data:call%3Aoptional-embedding-http-api%3Aproject-data",
+                "in:domain%3Aproject-data:call%3Afree-port-layout-engine%3Aproject-data",
+                "in:domain%3Aproject-data:call%3Afree-port-node-sizing%3Aproject-data"
+              ],
+              "order": "variable",
+              "direction": "input"
+            }
+          ],
+          "containerGroupId": null
+        },
+        {
+          "id": "peer-external-environment:external-agent",
+          "label": "外部 Agent",
+          "color": "#a95ab8",
+          "width": 110,
+          "height": 34,
+          "groups": [
+            {
+              "id": "inputs:peer-external-environment%3Aexternal-agent",
+              "portIds": [
+                "in:peer-external-environment%3Aexternal-agent:boundary%3Asuperwork-mcp-api",
+                "in:peer-external-environment%3Aexternal-agent:boundary%3Aproject-validation-test-runs"
+              ],
+              "order": "variable",
+              "direction": "input"
+            }
+          ],
+          "containerGroupId": null
+        }
+      ],
+      "edges": [
+        {
+          "id": "boundary-call:superwork-mcp-api:external-agent",
+          "label": "文档 MCP",
+          "sourcePortId": "out:domain%3Aproject-data:interface%3Asuperwork-mcp-api",
+          "targetPortId": "in:peer-external-environment%3Aexternal-agent:boundary%3Asuperwork-mcp-api"
+        }
+      ],
+      "containerGroups": []
+    },
+    "metadata": {
+      "seed": 90210,
+      "gridPx": 8,
+      "spacing": 18,
+      "targetBounds": {
+        "width": 700,
+        "height": 700
+      }
+    },
+    "layout": {
+      "nodes": [
+        {
+          "id": "domain:project-data",
+          "label": "ProjectData",
+          "x": -256,
+          "y": 0,
+          "width": 118,
+          "height": 114,
+          "bounds": {
+            "x": -315,
+            "y": -57,
+            "width": 118,
+            "height": 114
+          },
+          "containerGroupId": null
+        },
+        {
+          "id": "peer-external-environment:external-agent",
+          "label": "外部 Agent",
+          "x": 256,
+          "y": -256,
+          "width": 110,
+          "height": 70,
+          "bounds": {
+            "x": 201,
+            "y": -291,
+            "width": 110,
+            "height": 70
+          },
+          "containerGroupId": null
+        }
+      ],
+      "ports": [
+        {
+          "id": "out:domain%3Aproject-data:interface%3Asuperwork-mcp-api",
+          "nodeId": "domain:project-data",
+          "groupId": "outputs:domain%3Aproject-data",
+          "side": "east",
+          "order": 0,
+          "x": -197,
+          "y": -21
+        },
+        {
+          "id": "out:domain%3Aproject-data:interface%3Aproject-data-runtime-services",
+          "nodeId": "domain:project-data",
+          "groupId": "outputs:domain%3Aproject-data",
+          "side": "east",
+          "order": 1,
+          "x": -197,
+          "y": 1
+        },
+        {
+          "id": "out:domain%3Aproject-data:interface%3Afrontend-backend-http-api",
+          "nodeId": "domain:project-data",
+          "groupId": "outputs:domain%3Aproject-data",
+          "side": "east",
+          "order": 2,
+          "x": -197,
+          "y": 23
+        },
+        {
+          "id": "in:domain%3Aproject-data:call%3Atask-test-status%3Aproject-data",
+          "nodeId": "domain:project-data",
+          "groupId": "inputs:domain%3Aproject-data",
+          "side": "north",
+          "order": 0,
+          "x": -256,
+          "y": -57
+        },
+        {
+          "id": "in:domain%3Aproject-data:call%3Agithub-history-access%3Aproject-data",
+          "nodeId": "domain:project-data",
+          "groupId": "inputs:domain%3Aproject-data",
+          "side": "west",
+          "order": 1,
+          "x": -315,
+          "y": -21
+        },
+        {
+          "id": "in:domain%3Aproject-data:call%3Aoptional-embedding-http-api%3Aproject-data",
+          "nodeId": "domain:project-data",
+          "groupId": "inputs:domain%3Aproject-data",
+          "side": "west",
+          "order": 2,
+          "x": -315,
+          "y": 1
+        },
+        {
+          "id": "in:domain%3Aproject-data:call%3Afree-port-layout-engine%3Aproject-data",
+          "nodeId": "domain:project-data",
+          "groupId": "inputs:domain%3Aproject-data",
+          "side": "west",
+          "order": 3,
+          "x": -315,
+          "y": 23
+        },
+        {
+          "id": "in:domain%3Aproject-data:call%3Afree-port-node-sizing%3Aproject-data",
+          "nodeId": "domain:project-data",
+          "groupId": "inputs:domain%3Aproject-data",
+          "side": "west",
+          "order": 4,
+          "x": -315,
+          "y": 45
+        },
+        {
+          "id": "in:peer-external-environment%3Aexternal-agent:boundary%3Asuperwork-mcp-api",
+          "nodeId": "peer-external-environment:external-agent",
+          "groupId": "inputs:peer-external-environment%3Aexternal-agent",
+          "side": "west",
+          "order": 0,
+          "x": 201,
+          "y": -255
+        },
+        {
+          "id": "in:peer-external-environment%3Aexternal-agent:boundary%3Aproject-validation-test-runs",
+          "nodeId": "peer-external-environment:external-agent",
+          "groupId": "inputs:peer-external-environment%3Aexternal-agent",
+          "side": "west",
+          "order": 1,
+          "x": 201,
+          "y": -233
+        }
+      ],
+      "routes": [
+        {
+          "relationId": "boundary-call:superwork-mcp-api:external-agent",
+          "sourcePortId": "out:domain%3Aproject-data:interface%3Asuperwork-mcp-api",
+          "targetPortIds": [
+            "in:peer-external-environment%3Aexternal-agent:boundary%3Asuperwork-mcp-api"
+          ],
+          "points": [
+            {
+              "x": -197,
+              "y": -21
+            },
+            {
+              "x": -179,
+              "y": -21
+            },
+            {
+              "x": -179,
+              "y": -255
+            },
+            {
+              "x": 183,
+              "y": -255
+            },
+            {
+              "x": 201,
+              "y": -255
+            }
+          ]
+        }
+      ],
+      "groups": [],
+      "labels": [
+        {
+          "id": "output-label:out:domain%3Aproject-data:interface%3Asuperwork-mcp-api",
+          "portId": "out:domain%3Aproject-data:interface%3Asuperwork-mcp-api",
+          "text": "文档 MCP",
+          "bounds": {
+            "x": -289.03499999999997,
+            "y": -29.5,
+            "width": 66.07,
+            "height": 17
+          }
+        },
+        {
+          "id": "output-label:out:domain%3Aproject-data:interface%3Aproject-data-runtime-services",
+          "portId": "out:domain%3Aproject-data:interface%3Aproject-data-runtime-services",
+          "text": "本地数据服务",
+          "bounds": {
+            "x": -299.5,
+            "y": -7.5,
+            "width": 87,
+            "height": 17
+          }
+        },
+        {
+          "id": "output-label:out:domain%3Aproject-data:interface%3Afrontend-backend-http-api",
+          "portId": "out:domain%3Aproject-data:interface%3Afrontend-backend-http-api",
+          "text": "前后端 API",
+          "bounds": {
+            "x": -292.14,
+            "y": 14.5,
+            "width": 72.28,
+            "height": 17
+          }
+        }
+      ],
+      "targetBounds": {
+        "width": 700,
+        "height": 700
+      },
+      "spacing": 18
+    },
+    "search": {
+      "mode": "enumerate",
+      "variables": [
+        {
+          "id": "target-node-x",
+          "values": [
+            256,
+            264
+          ]
+        },
+        {
+          "id": "target-port-x",
+          "values": [
+            201,
+            209
+          ]
+        },
+        {
+          "id": "channel-start-x",
+          "values": [
+            -179,
+            -171
+          ]
+        },
+        {
+          "id": "channel-end-x",
+          "values": [
+            -179,
+            -171
+          ]
+        }
+      ],
+      "bindings": [
+        {
+          "variableId": "target-node-x",
+          "target": "nodes",
+          "ownerId": "peer-external-environment:external-agent",
+          "field": "x"
+        },
+        {
+          "variableId": "target-port-x",
+          "target": "ports",
+          "ownerId": "in:peer-external-environment%3Aexternal-agent:boundary%3Asuperwork-mcp-api",
+          "field": "x"
+        },
+        {
+          "variableId": "channel-start-x",
+          "target": "points",
+          "ownerId": "boundary-call:superwork-mcp-api:external-agent",
+          "pointIndex": 1,
+          "field": "x"
+        },
+        {
+          "variableId": "channel-end-x",
+          "target": "points",
+          "ownerId": "boundary-call:superwork-mcp-api:external-agent",
+          "pointIndex": 2,
+          "field": "x"
+        }
+      ],
+      "constraints": [
+        {
+          "from": "target-port-x",
+          "to": "target-node-x",
+          "minDelta": 55
+        },
+        {
+          "from": "target-node-x",
+          "to": "target-port-x",
+          "minDelta": -55
+        },
+        {
+          "from": "channel-start-x",
+          "to": "channel-end-x",
+          "minDelta": 0
+        },
+        {
+          "from": "channel-end-x",
+          "to": "channel-start-x",
+          "minDelta": 0
+        },
+        {
+          "from": "channel-start-x",
+          "to": "target-node-x",
+          "minDelta": 435
+        }
+      ]
+    }
+  }
+}

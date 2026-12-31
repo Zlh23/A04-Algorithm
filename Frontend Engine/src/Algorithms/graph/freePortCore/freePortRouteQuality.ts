@@ -13,7 +13,7 @@ export function layoutSatisfiesHardGeometry(
   routedNodeBounds: Record<string, FreePortBounds> | undefined,
   portOrders: Record<string, string[]>,
   sideChoices: Record<string, FreePortSide>,
-): { ok: boolean; pairwiseClear: boolean; laneClean: boolean; portLabelsClean: boolean; portLabelCollisions: string[]; orthogonal: boolean; groupBoundaryClean: boolean; groupBoundaryViolations: string[] } {
+): { ok: boolean; pairwiseClear: boolean; laneClean: boolean; portLabelsClean: boolean; portLabelCollisions: string[]; outputSidesClean: boolean; orthogonal: boolean; routeEndpointsClean: boolean; routeEndpointViolations: string[]; groupBoundaryClean: boolean; groupBoundaryViolations: string[] } {
   const pairwiseClear = nodesPairwiseClearAt(graph, positions, spacing, routedNodeBounds);
   const laneClean = routeIdsWithSubSpacingClearance(routes, spacing).length === 0;
   const orthogonal = routes.every(route => sectionsOf(route).every(section => section.points.slice(1).every((point, index) => {
@@ -22,6 +22,38 @@ export function layoutSatisfiesHardGeometry(
   })));
   const index = indexGraph(graph, spacing);
   const geometry = geometryFor(graph, index, positions, portOrders, sideChoices);
+  const edgeById = new Map(graph.edges.map(edge => [edge.id, edge]));
+  const routeEndpointViolations = routes.flatMap(route => {
+    const edge = edgeById.get(route.id);
+    if (!edge) return [route.id];
+    const sections = sectionsOf(route);
+    const trunk = sections.find(section => section.role === "trunk");
+    const source = geometry.ports[edge.sourcePortId];
+    if (!trunk || !source || !trunk.points.length
+      || Math.hypot(trunk.points[0].x - source.x, trunk.points[0].y - source.y) >= 0.01) return [route.id];
+    const targets = freePortEdgeTargets(edge);
+    const branches = sections.filter(section => section.role === "branch");
+    if (branches.length) {
+      const junction = trunk.points.at(-1);
+      const branchTargetIds = branches.map(section => section.targetPortId).sort();
+      if (!junction || branches.length !== targets.length
+        || JSON.stringify(branchTargetIds) !== JSON.stringify([...targets].sort())
+        || branches.some(section => {
+        const target = section.targetPortId && geometry.ports[section.targetPortId];
+        const terminal = section.points.at(-1);
+        const start = section.points[0];
+        return !target || !terminal || !start
+          || Math.hypot(start.x - junction.x, start.y - junction.y) >= 0.01
+          || Math.hypot(terminal.x - target.x, terminal.y - target.y) >= 0.01;
+      })) return [route.id];
+    } else {
+      const target = targets.length === 1 && geometry.ports[targets[0]];
+      const terminal = trunk.points.at(-1);
+      if (!target || !terminal || Math.hypot(terminal.x - target.x, terminal.y - target.y) >= 0.01) return [route.id];
+    }
+    return [];
+  });
+  const routeEndpointsClean = routeEndpointViolations.length === 0;
   const portLabelBoxes = graph.nodes.flatMap(node => {
     const bounds = geometry.bounds[node.id];
     const centerX = bounds.x + bounds.width / 2;
@@ -29,8 +61,10 @@ export function layoutSatisfiesHardGeometry(
       .flatMap(group => group.portIds.map(portId => {
         const label = group.portLabels?.[portId] || portId;
         const width = Math.min(bounds.width - 20, Math.max(40, measureFreePortTextWidth(label, FREE_PORT_OUTPUT_LABEL_FONT_SIZE) + 18));
-        const point = geometry.ports[portId];
-        return { portId, x: centerX - width / 2, y: point.y - FREE_PORT_OUTPUT_LABEL_HEIGHT / 2, width, height: FREE_PORT_OUTPUT_LABEL_HEIGHT };
+        const point = geometry.ports[portId], side = geometry.sides[portId];
+        const labelCenterX = side === "north" || side === "south" ? point.x : centerX;
+        const labelCenterY = point.y;
+        return { portId, x: labelCenterX - width / 2, y: labelCenterY - FREE_PORT_OUTPUT_LABEL_HEIGHT / 2, width, height: FREE_PORT_OUTPUT_LABEL_HEIGHT };
       }));
   });
   const portLabelCollisions: string[] = [];
@@ -42,6 +76,9 @@ export function layoutSatisfiesHardGeometry(
     }
   }
   const portLabelsClean = portLabelCollisions.length === 0;
+  const outputSidesClean = graph.nodes.every(node => node.groups
+    .filter(group => group.direction === "output" && !isFreePortNodeEdgeAnchorGroup(group))
+    .every(group => group.portIds.every(portId => geometry.sides[portId] === "east" || geometry.sides[portId] === "west")));
   const groups = containerGroupBounds(graph, geometry.bounds, spacing);
   const edges = new Map(graph.edges.map(edge => [edge.id, edge]));
   const groupBoundaryViolations = routes.flatMap(route => {
@@ -49,7 +86,7 @@ export function layoutSatisfiesHardGeometry(
     return edge !== undefined && routeAvoidsUnlinkedContainerGroups(route, edge, index, groups) ? [] : [route.id];
   });
   const groupBoundaryClean = groupBoundaryViolations.length === 0;
-  return { ok: pairwiseClear && laneClean && portLabelsClean && orthogonal && groupBoundaryClean, pairwiseClear, laneClean, portLabelsClean, portLabelCollisions, orthogonal, groupBoundaryClean, groupBoundaryViolations };
+  return { ok: pairwiseClear && laneClean && portLabelsClean && outputSidesClean && orthogonal && routeEndpointsClean && groupBoundaryClean, pairwiseClear, laneClean, portLabelsClean, portLabelCollisions, outputSidesClean, orthogonal, routeEndpointsClean, routeEndpointViolations, groupBoundaryClean, groupBoundaryViolations };
 }
 
 

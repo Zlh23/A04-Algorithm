@@ -31,6 +31,12 @@
         "title": "迁移 A04 Algorithm",
         "details": "图算法与画布独立导出，不依赖 A03，验证打包和示例。",
         "status": "current"
+      },
+      {
+        "id": "node-layout-research-platform",
+        "title": "Research and rebuild node graph layout",
+        "details": "Build a new, goal-driven node graph layout model, independent validator and scoring, a visual serial experiment platform, and compare GA, LNS, and parallel SA prototypes on three fixed graphs (two real and one constructed) with 40 seconds per run. Prefer GPU where a kernel and runtime are available; report CPU fallback accurately.",
+        "status": "current"
       }
     ]
   },
@@ -44,7 +50,8 @@
         "moducut-layout-diagnostics-fix",
         "real-project-graph-route-feasibility",
         "workspace-layout-public-module",
-        "a04-algorithm"
+        "a04-algorithm",
+        "node-layout-research-platform"
       ],
       "tasks": [
         {
@@ -247,6 +254,124 @@
           ],
           "acceptanceEvidence": [
             "任务测试全部通过。Run ID 44ed3db3-0a38-4e42-bb7e-11ad9007b3f7"
+          ]
+        },
+        {
+          "id": "implement-layout-research-platform",
+          "title": "收敛到 Algorithm B 并设计 GPU 迭代优化",
+          "details": "继续收敛 Algorithm B：加入通用 targetBounds {width,height} 评分目标，默认700×700，提供700×700与500×250预设并暴露任意正数尺寸；该目标不剪裁实际布局。搜索在同一每图最多500秒预算内充分竞争 horizontal（有向源在左、output E出/target W入）与 vertical（有向源在上、output S出/target N入）两种全图主流向，按统一目标选优并惩罚局部方向混乱，允许硬几何有效的局部例外。修改完整几何、候选、router/repair、拓扑/Port order搜索与缓存身份。优先为四图的新700×700约束重算，不能用旧缓存逃避新约束；随后根据成本实现500×250预设。CUDA评分与精确CPU路由职责准确记录。\n\n并行 C 算法研究（2026-12-31 用户授权，归属本任务，不恢复已暂停 GPU 尝试）：在 algorithmC/ 实现独立 C 搜索循环，复用正式 Algorithm B 的几何构建、正交路由和唯一最终损失评价；C 不改生产 B、不调用/续跑 GPU 尝试。输入支持两条起步路径：以完整合法 B 结果为 incumbent 并单调改进；从原始输入通过结构候选独立冷启动。硬合法性先验，唯一 B 最终损失用于 incumbent 更新，保留多样探索状态，按几何问题循环并支持联合操作；任意目标尺寸默认700×700。每步记录原因、完整前后状态、损失与耗时，并接受可中断预算。无图名、ID或坐标特判。分工：C Core负责循环、正式B评价复用、独立冷启动、性能诊断和集成；C Moves负责操作提案；C Review负责缓存回看UI与独立测试，最终项目unfinished验收由其统一协调。",
+          "milestoneIds": [
+            "node-layout-research-platform"
+          ],
+          "acceptanceCriteria": [
+            "Algorithm C 位于 src/Algorithms/graph/algorithmC/，入口、状态、评价、初始化、调度及说明与生产 Algorithm B 和已暂停 GPU 尝试隔离；不包含图名/ID/特定坐标硬编码。",
+            "C 支持完整合法 Algorithm B 结果作为 incumbent，所有更新满足硬合法且 B 最终损失单调不增；同时可从原始输入通过结构候选独立冷启动，不依赖 B 布局缓存或离线坐标。",
+            "C 复用 B 的精确几何构造、正交路由和唯一最终损失；独立调度器保留多样探索状态，按几何问题组织循环并可联合应用候选操作。",
+            "目标尺寸支持任意正数宽高，默认700×700，作为评分输入且不裁剪布局。",
+            "每个搜索步骤可追溯原因、完整前后状态、损失和耗时；预算可中断并返回合法可用 incumbent。",
+            "通过 C 定向、正式 B 评价一致性、硬合法性、B-seed 单调改进、无缓存原始输入冷启动、状态追踪和可中断预算验证；性能优化仅依据实测瓶颈。"
+          ],
+          "status": "in_progress",
+          "relatedDocuments": [
+            {
+              "kind": "feature",
+              "domainId": "algorithms",
+              "id": "frontend-graph-engine"
+            }
+          ],
+          "testTargets": [
+            {
+              "kind": "domain",
+              "id": "algorithms"
+            }
+          ],
+          "acceptanceEvidence": [
+            "2026-12-29 QA：以项目外只读保护基准 /home/zlh/projects/.a04-current-original-20261229.json 热启动，显式 baseline fingerprint 校验后串行执行三张固定图。NVIDIA GeForce RTX 3070 Laptop GPU 实际执行；ModuCut 6批/3072候选/0 CPU，37.232秒，3 crossings；019 1批/512候选/0 CPU，1.325秒，0 crossings；synthetic-fanout-20 1批/512候选/0 CPU，18.729秒，0 crossings。三图 hard geometry、输出Port标签矩形无重叠、4px线距、crossing 与相同 crossing 下 B objective 检查通过；cache isCurrent 与 baseline fingerprint 检查通过，三图 resultSource 均为 new-gpu。npm test 50/50、npm run typecheck 通过；Superwork unfinished Run ID 842b5092-d075-4619-9d33-b50adc179254，2/2 passed。限制：运行均使用已验证基准布局热启动，尚未验证无缓存从头搜索能否在每图40秒内完成；GPU仅执行候选批量评分，精确路由仍在 CPU；checkpoint按阶段边界恢复，阶段内部和GPU kernel执行中的恢复未验证。任务保持 in_progress。",
+            "2026-12-29：修复 Next 16 Cache Components 下 route handler 与 `dynamic=\"force-dynamic\"` 不兼容的问题；`/api/algorithm-research/cache` 改为使用 `connection()` 进入请求时执行。`npm run build` 成功，`npm run typecheck` 成功；Superwork unfinished Run ID a010ae34-74a9-41a4-8ba8-527df697fb0e，2/2 passed。任务仍保持 in_progress。",
+            "2026-12-29 QA：替换研究集的非真实 fanout 与 019-project-graph-failure 输入。三张现用真实来源为 Test/fixtures/moducut-windows-backend.json（ModuCut，7 Nodes/9 Relations）、Test/fixtures/superwork-backend-019.json（019 Superwork Backend，8 Nodes/10 Relations，保留 source Port labels、edge labels、Group 与端口映射）、Test/fixtures/cursor-bridge-group-boundary.json（Cursor Bridge，6 Nodes/7 Relations，保留 source Port labels、edge labels、Group 与端口映射）。cache contract 升至 b-replay-3；artifact current.json 强制无 baseline 从头串行重算，baselineFingerprint=none，createdAt=2026-12-29T11:34:27.062Z。RTX 3070 Laptop 实际评分，每图 6 batches/3072 GPU candidates/0 CPU candidates，run resultSource=new-gpu、hardValid=true、timedOut=false；ModuCut 36.567s/3 crossings/21 bends/2890 px，Superwork Backend 3.961s/0 crossings/13 bends/914 px，Cursor Bridge 3.990s/0 crossings/12 bends/790 px。独立验收检查三图全部硬几何约束、端口标签矩形无碰撞、route IDs 完整且每条关系源/目标锚点映射准确（0 endpoint mismatch）、同关系独立分支间距 4 px边界用例。ModuCut 与匹配的保护基准比较：3 crossings不变，routeCost 4024→3982，B objective 不退化。浏览器 `/algorithm-research` 实际切换并渲染三图，来源名、节点/端口标签、布局统计均与新 cache 对应；缓存 API `baselineFingerprint=none` 与三个新 ID 一致。`npm test` 50/50、`npm run typecheck`、`npm run build`、`git diff --check` 通过。限制：替换图没有同图历史基准，因此其绝对/相对质量不与旧图比较；三图均无热启动，单次 40 秒预算内完成；CUDA仅批量评分，精确路由在 CPU；阶段级 checkpoint 恢复，不代表阶段内部或 kernel 中恢复。任务保持 in_progress。",
+            "2026-12-29 QA：替换图验收后的 Superwork unfinished 测试执行结束；2/2 passed、0 failed、0 review、0 untested，Run ID 7713a799-a4d3-40f9-a37d-65392484e3aa。任务维持 in_progress。",
+            "2026-12-29 QA：修复 Port 垂直行起点根因，FREE_PORT_NODE_PORT_START 从 36px 改为 BASE_HEIGHT/2=24px，保留 extra-height 与多行 span 居中计算；Algorithm B 算法身份升至 v12、Node engine v29，所有图（含无关系图）缓存键统一失效。针对旧 ModuCut 基准 geometry 复算：日志API east 从 local y=47 修正为 y=35（Δ−12）；日志写入 south 仍 local y=70；媒体库三个原 east 输出从 local y=[36,58,80] 修正为 [24,46,68]（Δ各−12）。Cursor 对话控制被优化为 north side，实测仍落在 Node 上边界，属合法侧向搜索，不是坐标偏移。",
+            "2026-12-29 QA：强制重算 artifacts/layout-experiments/current.json，baselineFingerprint=none。NVIDIA GeForce RTX 3070 Laptop GPU：ModuCut 37.997s/6 batches/3072 GPU candidates/0 CPU/3 crossings/21 bends/2890px；019 2.273s/1 batch/512 GPU candidates/0 CPU/0 crossings/16 bends/810px；Cursor Bridge 0.746s/1 batch/512 GPU candidates/0 CPU/0 crossings/12 bends/790px。三者 resultSource=new-gpu、hardValid=true、timedOut=false；ports/routes 完整数依次 23/9、20/10、14/7。",
+            "2026-12-29 QA：回归断言 logger east y=35、south y=70；media east 三行 y=[24,46,68]，Cursor north 锚点边界与 SVG 渲染契约；cache identity 检查 engine v29 与无关系图算法 v12。定向 6/6、直接 npm test 52/52（87.4s）、npm run typecheck、npm run build、git diff --check 全通过。Superwork unfinished Run ID 30ed45b9-004c-4353-85bc-90f1392dd2fd 1/2：architecture-engine-suite 被 harness 超时 SIGTERM 终止，独立完整 npm test 后全部通过；任务保持 in_progress。",
+            "2026-12-29 QA：实际 GET /api/algorithm-research/cache 返回 200 且当前缓存通过 isCurrent。Chrome /algorithm-research 实际渲染 ModuCut；读取 SVG group 的稳定 data-port-id、side/order 和 data-port-anchor-x/y：日志两个 Port 坐标 (253.5,-252)/(333.5,-287)，媒体库三 Port 坐标 (261.5,-201)/(135.5,-179)/(198.5,-144)，与新 cache 的 resolved ports 一致；可见标签与路由端点贴合。UI 验证未发现 renderer/cache 额外位移。",
+            "更正运行口径：本轮 `--force` 清缓存并强制新 GPU 搜索，baselineFingerprint=none；runner 仍读取强制运行前已有 current.json 中同图合法布局作为 initialLayout，因此三图均为历史 incumbent 热启动，不代表无缓存冷启动。三图实测时长仅证明这次热启动搜索在40秒内返回。",
+            "2026-12-30 QA：新增用户 free-port-graph-debug/v1 输入为第四图 Application Runtime。原始 input 单独保存到 Test/fixtures/runtime-service-fanout.json（11 Nodes、8 Relations、13 node Port groups、1 个 Runtime Group、28 unique Ports；fanout targets=[4,4,4,4]），不拷贝附件 Algorithm B GPU v11 layout。comparison adapter 对该输入 FreePortGraph 原样透传；cache contract 升为 b-replay-7，cacheKey=cfe1272577bb1d695b8cf3c14ed1d7aa5c769a67889c388d01a0a02e1df3eff5，baselineFingerprint=none。完整四图顺序重算，RTX 3070 Laptop：ModuCut 36.532s/6 GPU batches/3072 GPU candidates，019 1.207s/1/512，Cursor Bridge 1.137s/1/512，新 Application Runtime 37.118s/6/3072；全部 resultSource=new-gpu、hardValid=true、timedOut=false、CPU candidates=0，runtime final geometryChecks.ok/orthogonal/routeEndpointsClean=true，8 routes，28 resolved Ports，11 node bounds、1 group bound。`GET /api/algorithm-research/cache` HTTP 200，返回4 runs。Chrome真实页面选择 Application Runtime，显示11节点/8关系及 Runtime Group，截图确认图实际呈现。fixture测试1/1、npm test 55/55、npm run typecheck、npm run build通过。Superwork unfinished Run ID待记录。限制：runtime图39秒父级run deadline下37.118秒完成，余量不多；GPU仅评分，精确路由CPU；phase checkpoint阶段边界恢复。",
+            "2026-12-30 Superwork unfinished Run ID d4807c98-89b5-40de-9b12-6fc342b6e938，2/2 passed、0 failed、0 review、0 untested。",
+            "Algorithm C Review 回放平台：`/algorithm-c` 由 `/api/algorithm-c/cache` 只读读取 `artifacts/algorithm-c/current.json`；浏览器通过同一个 FreePortGraphCanvas snapshot 并排显示每步完整 before/after，因此两边共享一个 view transform。真实浏览器自动化截图 `artifacts/algorithm-c/algorithm-c-019-b-seed.png`，URL `http://localhost:3000/algorithm-c`。截图检查 019、B-seed、10秒、操作与损失/指纹、0 crossings 和并排图形。",
+            "Algorithm C Review 定向集成：`node --experimental-strip-types Test/algorithm-c-integration.test.mjs` 通过；覆盖完整 B exact-router seed、C seed loss 单调、hard legality、完整 route replay、稳定 fingerprint，以及拒绝不完整 route negative case。",
+            "真实 RTX 3070 Laptop / CUDA 对照：019 同图700×700、独立冷启动、各10秒，B首个合法2.294s、墙钟9.003s、loss 8400.393693、0 crossings；C首个合法1.835s、墙钟10.167s，终值loss 6004801.878766、6 crossings。该冷启动不是质量胜出。019 B→C热启动：同一新鲜B完整结果 seed fingerprint `078e59247c2f7ed5483ab30c3ea52bada17308c97bdc541628284e76928dedf8`，B墙钟8.936s/首次合法2.491s/loss 8400.393693；C墙钟10.027s/seed exact 验证1.52ms/loss 8400.375682。C routes complete，crossings 0；布局 graphBounds 401.008×475.301→393.008×460.301，route length 1727→1473，bends 21→25。C保留1106步骤，516步接纳，涉及邻居对齐、拓扑压缩、端口换序/端口联合调整、路径简化和交叉修复等动态操作。当前旧正式B缓存指纹不一致，因此使用重新运行的B布局作为seed。",
+            "真实 ModuCut 700×700 独立冷启动10秒：RTX 3070 Laptop / CUDA B首次合法1.312s、墙钟9.040s、loss 8009600.481767、8 crossings；C首次合法2.904s、墙钟10.057s、loss从15000003.152772改进到9006003.099313、crossings 15→9、route length 11593→10654、bends 31→26。C在该预算内仍有9 crossings，略差于B的8 crossings。",
+            "Superwork unfinished Run ID `7847a7e0-e7ee-45c2-868a-d7767eeee966`：3/3 passed，0 failed/review/untested，包含当前项目目录的 Algorithm C seed/replay、typecheck 和既有GPU原型登记测试。`npm run typecheck` 单独通过。",
+            "Superwork unfinished Run ID `7416b57c-f8a6-4567-be13-3b039ff39de7` after evidence/catalog updates: 3/3 passed, 0 failed/review/untested, no exceptions; replaces preceding unfinished run for final review.",
+            "Final Superwork unfinished Run ID `ee980729-c145-47cb-b9b0-de795f9b30e3`: 3/3 passed, 0 failed/review/untested, no exceptions after Algorithm C implementation, cache runner, replay page, test catalog and evidence record changes.",
+            "最新主 C 实现冷启动复验（同机 RTX 3070 Laptop；B CUDA候选+CPU精确路由，C CPU结构种子/精确复验；相同700×700输入，B与C串行、无其他跑图）：019 10秒设定下 B墙钟8.728s/首次合法2.252s/loss 8400.396735/0 crossings；C首次合法0.571s、墙钟10.080s（比设定预算超79.7ms）、loss 14,007,201.682861→8400.330346、最终0 crossings/线长6008→2159/折弯23→32。C 479 steps：172个合法多样状态（含4个结构种子）、19次历史incumbent改善、57重复、231个B精确硬几何拒绝。冷启动C最终质量略好于该B run，但C略超预算，保留此fairness差异。ModuCut同10秒：B墙钟9.028s/首合法1.318s/loss 8,009,600.481767/8 crossings；C首合法0.070s、墙钟12.463s（超预算2.463s）、loss 16,000,001.956282→14,001,200.717846、crossings 16→14、length7457→4264、bends30→33；26 steps含7合法多样状态、4历史最优改善、15硬约束拒绝，最终loss与交叉数仍差于B。每个图的C冷启动都先试横/竖结构种子并精确拒绝不合法候选，再接受其余合法结构种子。",
+            "纠正热启动验收计数：019 B-seed 10秒 run 当前缓存为1124 steps，其中510合法多样探索状态、19次真实历史incumbent loss改善、129合法重复、466 B硬几何拒绝；不能把516个更新统称历史最优。Seed loss 8400.393692976993→C 8400.37568210603；same B fingerprint `078e59247c2f7ed5483ab30c3ea52bada17308c97bdc541628284e76928dedf8`，B-cache旧指纹不同。",
+            "前端回看修正：`/algorithm-c` 最终布局按钮并排显示真实 C cold-start 初始合法布局和 final incumbent，二者共用单个 FreePortGraphCanvas viewport；画布角标解释为前后两图交叉总数，最终指标单独列出。Playwright Chromium 实测页面和截图 `/home/zlh/projects/A/A04-Algorithm/Frontend Engine/artifacts/algorithm-c/algorithm-c-019-cold-start-final.png`：019 final loss 8400.330、hard-valid、0 crossings，显示两图和状态计数。ModuCut 对应截图 `artifacts/algorithm-c/algorithm-c-moducut-cold-start-final.png`。",
+            "Algorithm C 候选操作与独立端口槽位测试已登记 `algorithm-c-operations-and-slots`；独立 slot allocator 用 C 专属硬约束，不混入主 B final loss胜负。`node --experimental-strip-types Test/algorithm-c-operations.test.mjs` 观察到8/8通过（包括receiver slot保留、输出槽位迁移与route重绑）。",
+            "Final Superwork unfinished Run ID `1a806e18-747e-41c2-a798-827a0bb54de7`: 4/4 passed, 0 failed/review/untested, no exceptions. Includes C seed/replay, C operations plus independent port slots, project typecheck, and the existing registered GPU prototype run."
+          ]
+        },
+        {
+          "id": "prototype-all-gpu-grid-layout",
+          "title": "[已暂停] GPU尝试",
+          "details": "用户已决定暂停。所有研究内容统一归档在 GPU尝试（gpu-attempt），不主动恢复或续跑。以下为暂停前的研究计划，仅作历史记录。\n\n研究主线：在研究原型与 Algorithm B 生产路径/缓存隔离的前提下，构建全 GPU 并行 ALNS。外层以当前冲突归因驱动局部拓扑重建，内层用差分约束联合优化几何；GPU 负责候选搜索、Node cells/路线选项状态、受影响路径重建、完整正式损失评分和 incumbent 更新，CPU 仅做输入准备、启动和最终读回。离线参照不得进入原始图冷启动或生产运行路径。按六阶段交付：1) 定义与正式 Algorithm B 一致的统一损失，并建立保留真实 Node/Port/label/Group 几何语义的合法性 oracle；2) 固定拓扑，在 GPU 上联合求解坐标与几何约束；3) 建立约束归因与局部拓扑重建，覆盖 group/共同邻居/单邻居/多重边、树结构和双向关系；4) 构成 ALNS 冷启动闭环；5) 研究有可证明依据的安全剪枝与共享增量加速；6) 进行多种群比较与消融。统一实验口径为 8px 网格、默认 700×700 软目标上限且可配置为 500×250；正式 B 与研究方案在同一设备串行配对，每次运行最长 500 秒，并在同一次运行的第 1、5、10、30、100、500 秒采样 best-so-far 正式 B 损失与合法性。优化目标是最小化合法布局的正式 B 损失；crossings 仅作为损失/诊断分项，须与 contacts 和 overlap 分开报告。保留真实留出图迁移验证；有限搜索未找到解不得推断无解，也不得宣称全局最优。",
+          "milestoneIds": [
+            "node-layout-research-platform"
+          ],
+          "acceptanceCriteria": [
+            "研究输入可复现：使用 native superwork-backend-019 fixture，记录 fixture SHA-256、seed、GPU/设备、8px 网格与 64×2048 搜索设置，以及完整原始 Port IDs、方向、绑定、标签、Port group/order、Node 几何和 Backend Group 边界；原始图冷启动不读取离线参照坐标或 artifacts，研究原型与 Algorithm B 生产路由及缓存隔离。",
+            "阶段1完成与正式 Algorithm B 一致的统一损失定义，并建立保留真实 Node/Port/label/Group 几何语义的合法性 oracle。oracle覆盖端点、正交性、Node/Port/label 几何、Group 边界和完整路线；分别报告 route contacts、crossings、共线 overlap 等审计量，历史 contacts 计数不得直接称为 crossings。",
+            "阶段2在固定拓扑下由 GPU 联合优化坐标与几何约束；GPU 搜索状态持有 Node cells、每条 edge 的 route options/path，支持 Node move、单 edge route change 与冲突关系组 rip-up/reroute；GPU 重建受影响路径并按完整关系集正式损失评分，完成非法拒绝、accept/rollback 和 incumbent 更新。以独立 oracle 对账，记录硬约束及失败原因。",
+            "阶段3实现约束归因与局部拓扑重建，至少覆盖 group、共同邻居、单邻居、多重边、树结构与双向关系；可复用连接结构生成节点相对方位、group boundary-through order、边间通道和 Port order 候选，并用真实完整路线/几何损失反馈到造成冲突的结构决策。",
+            "阶段4完成原始输入冷启动的全 GPU 并行 ALNS 闭环，外层执行冲突驱动的局部拓扑重建，内层用差分约束联合优化几何；GPU 承担候选搜索、完整损失评分、非法拒绝、accept/rollback 和 incumbent 更新，CPU 只准备输入、启动和最终读回。不得将离线参照送入运行输入。",
+            "阶段5的剪枝有可检查的安全性证明或等价完备性依据；共享增量计算与完整重算及独立 oracle 对账，报告适用前提、覆盖范围和正确性结果。",
+            "阶段6在相同 GPU/设备上对正式 Algorithm B 与研究方案做串行配对实验；每个算法/设置单次运行预算至多 500 秒，并在同一次运行中于 1、5、10、30、100、500 秒采样记录 best-so-far 正式 B 损失、硬约束合法性和运行状态。统一使用 8px 网格、默认 700×700 软目标上限（可配置为 500×250）；对多种群设置做消融。运行目标是持续最小化合法布局的正式 B 损失，crossings/contact/overlap、bends、length 和占地均作为分项诊断指标报告，不把 crossings 单列为优化目标。",
+            "保留未参与调参的真实留出图，并通过节点重命名和输入乱序检查迁移性。019 诊断以最小化合法布局正式 B 损失为目标；交叉仅为损失/诊断分项，按独立审计分别报告 crossing、contact 与 overlap。不得把 0 crossings 设为未经依据的必达门槛。",
+            "固定最终 Node positions 下，对 greedy17 route choices 执行确定性 GPU group route proposal，验证已知 10-contact route-option 组合可接受且与离线 oracle 一致；此结果只适用于固定节点布局和该 route menu，不得解释为所有布局的全局下界。完整 Node+route GPU chain 提供可重放 trace，并逐步与 oracle 对账。",
+            "与现有原型在同设备、输入、预算和验收几何下配对比较；逐项消融结构排列、Port reorder、channel allocation，并比较多种群设置。019 多 seed 报正式损失和完整合法性结果、各诊断分项、best-so-far 到达采样点及完整失败图；另用真实单目标 Port 留出图验证迁移。不得使用 6-node Node-level 派生 Port 的过期 0 crossing 指标替代 native-019 证据。",
+            "登记的 Superwork unfinished 测试、相关定向验证及项目必要验收通过；任务保持 in_progress，结论限定于实际实验范围，不宣称全局最优或超出证据的可行性结论。"
+          ],
+          "status": "planned",
+          "relatedDocuments": [
+            {
+              "kind": "feature",
+              "domainId": "gpu-attempt",
+              "id": "gpu-summary"
+            },
+            {
+              "kind": "feature",
+              "domainId": "gpu-attempt",
+              "id": "gpu-artifacts"
+            },
+            {
+              "kind": "feature",
+              "domainId": "gpu-attempt",
+              "id": "gpu-research"
+            },
+            {
+              "kind": "feature",
+              "domainId": "gpu-attempt",
+              "id": "gpu-plan"
+            }
+          ],
+          "testTargets": [
+            {
+              "kind": "domain",
+              "id": "algorithms"
+            }
+          ],
+          "acceptanceEvidence": [
+            "2026-12-30：纠正计划时间采样与目标定义，并保留有效约束后重新执行全项目 unfinished。Run ID `975270b7-8b79-410a-815f-170be3907f72`，1 项执行、0 通过、1 失败、0 review/untested；`prototype-all-gpu-grid-layout-smoke` 在 `Test/prototypes/algorithms/frontend-graph-engine/run.mjs:32` 因 GPU device 字段为 `undefined`，断言期望 `/NVIDIA GeForce RTX 3070 Laptop GPU/` 而失败，退出码 1。此为既存测试脚本/结果字段问题，按授权未修改代码。",
+            "2026-12-30：仅更新 Superwork 计划记录后，按项目规则运行全项目 unfinished 测试。Run ID `bfdb8f25-8a4f-4e76-852b-64871177d7cf`，1 项执行、0 通过、1 失败、0 review/untested；`prototype-all-gpu-grid-layout-smoke` 在 `Test/prototypes/algorithms/frontend-graph-engine/run.mjs:32` 因 GPU device 字段为 `undefined`，而断言期望 `/NVIDIA GeForce RTX 3070 Laptop GPU/`，退出码 1。此为既存测试脚本/结果字段问题；按任务授权未修改代码。",
+            "2026-12-30 文档交付后的 Superwork unfinished 检查 Run `221398ee-5fd4-4347-aba8-e5ff0974b96a`：1项已登记的未完成检查执行，prototype smoke failed；完整失败输出指向 `Test/prototypes/algorithms/frontend-graph-engine/run.mjs:32`，断言GPU device字段为 string，但实际为 undefined。当前测试汇总仍为 typecheck pass、prototype smoke fail。研究文档交付未启动算法实现，也没有借此次检查改动算法。",
+            "2026-12-30：新增长期研究文档 `Frontend Engine/Backend Engine/Node Backend/GRID_GPU_RESEARCH.md`，并从原型说明文档增加相对入口。文档记录正式B目标与硬约束、native-019 Port/Group几何、B/手工/strict-grid参照差异、冻结几何route-order研究、原型与正式B loss/硬约束断点、HOLA/ELK/GAMER/InstantGR来源、研究候选方案与消融/留出边界。此交付仅更新研究文档和项目记录，没有启动算法新实现或新布局实验；任务保持 in_progress。记录前最新Superwork测试快照（2026-12-30 09:34 UTC）为1/2通过：typecheck通过，prototype smoke失败Run `01b061df-68ea-4125-bc98-5807223cd204`，harness在 `run.mjs:32` 对 `undefined` GPU-device字段做 `assert.match`；历史Run `6a6fe2d9-9ad1-4b70-84d0-2a62dca01f40`、`859845db-4789-4b46-9624-304b8b0f6550`曾通过，不作为当前测试状态。",
+            "2026-12-30 根因诊断阶段：冻结 fixture Test/fixtures/superwork-backend-019.json SHA-256 5a0e008f52f1a1868ddb07ce81d41c1168178b3135e08e9faab59f881723c558、seed 90210、RTX 3070 Laptop GPU、8px grid、64×2048。Diagnostic Run 019-diagnostic-1798616110338-f1a0ae83，winner chain 6，完整 2048-step GPU replay与独立 JS oracle 0 mismatch；75 accepted、1973 rejected、1547 invalid geometry、19 incumbent updates、76 unique accepted placements；winner score 17,005,616。trace 和summary见 Frontend Engine/artifacts/grid-gpu-prototype/diagnostics/019-diagnostic-1798616110338-f1a0ae83.ndjson/.json。固定最终 Node positions 下，同一 route menu 输入顺序 greedy=17 contacts/22 bends/3416；对照 reverse+45 pair-swap，最佳=13 contacts/22 bends/3468；bounded exact route-option组合搜索以1,000,000上限、24,445 states穷尽，最优=10 contacts/26 bends/3772（score 10,006,372）。这证明当前固定布局/menu下顺序greedy漏选更好路线组合；不证明10是所有Node布局的下界、不证明Node search无问题或SA是另一瓶颈。现阶段不设0/17门槛。Superwork unfinished Run ID 859845db-4789-4b46-9624-304b8b0f6550，typecheck与prototype定向测试2/2 passed；先前 Run b4434a35-9cfd-499e-9c28-73143290dfa7仅因过时源码文本assertion失败，已改assertion并在新Run复验通过。",
+            "Live UI 验收：Chrome http://127.0.0.1:3000/gpu-grid-prototype 实际加载 snapshot gridgpu-1798611972031-ecf9bd08；Next API HTTP 200。DOM含10条关系route、20个带原始Port ID的锚点、1个Backend Group框、15个红色独立contact markers和2个共线overlap spans；展开后的native Port ledger列出10条source→target ID映射。页面summary 17=15+2、22 bends、3416px与snapshot一致。页面只读显示，不做本地GPU/CPU搜索。",
+            "Superwork task-target Run ID 6a6fe2d9-9ad1-4b70-84d0-2a62dca01f40：prototype-all-gpu-grid-layout，2/2 passed（typecheck + native019 GPU prototype smoke），0 failed/review/untested。该 Run 真实重跑了 CUDA 并检查 native Ports、backend Group boundary与独立 contact audit。",
+            "当前原生 fixture 真实 CUDA Run ID gridgpu-1798611972031-ecf9bd08：Test/fixtures/superwork-backend-019.json，8 Nodes/10 single-target edges/20 native Ports/backend Group；RTX 3070；crossings=17（独立审计15个不同路线触点+2个共线重叠）、22 bends、3416 px；endpoint/diagonal/off-grid/Node overlap/blocked segment/group boundary violations均0，GPU metric 与独立 audit一致；kernel 4772.4ms，H2D 480B，D2H 1080B。此 fixture 无 fanout，原型暂不支持 fanout。",
+            "独立 route segment 审计旧 snapshot（不是通过的0指标）：4个不同路线接触点为 Backend→Agent × Backend→外部Agent：(88,-24)、(192,-32)；Backend→外部Agent × Backend→Frontend：(88,-8)；Backend→被测项目测试进程 × Backend→Frontend：(88,8)；另有共线重叠。新 detector 对 unrelated route pairs 将 crossing/T/endpoint contacts 和重叠计冲突，同一路线内部不互计。",
+            "审计更正（2026-12-30）：此前 gridgpu-20261230-RTX3070-01/-02、Run ID 17c4991d-5889-46e5-a493-6d68b69277d6 及相关截图中的“0 crossings”均来自 6-node Node-level 子图派生 Port，不能代表 superwork-backend-019 原生 FreePortGraph；该 UI 已撤下，旧0指标作废。旧 snapshot 严格 interior-only pair detector 漏掉 T/端点接触与共线重叠。",
+            "用户决定暂停，未完成全流程验证。已归档原研究方案、各阶段实现、前端回看、原始数据及失败边界。人工几何操作首轮混入旧父图候选，12→7→5 不是有效的连续对照。历史 GPU smoke 通过 Run 21311496-3d29-44e8-b987-eb4ab3c9b859 仅说明原型启动与输出契约。"
           ]
         }
       ]

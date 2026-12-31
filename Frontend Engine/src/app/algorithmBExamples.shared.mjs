@@ -5,7 +5,7 @@ const idPart = value => encodeURIComponent(value);
 const nameCollator = new Intl.Collator("zh-CN", { numeric: true, sensitivity: "base" });
 const sortByName = items => [...items].sort((left, right) => nameCollator.compare(left.name, right.name));
 
-export const algorithmBExampleSearch = Object.freeze({ spacing: 18, seed: 90_210, population: 512, generations: 6, finalists: 8, maxRuntimeMs: 600_000 });
+export const algorithmBExampleSearch = Object.freeze({ spacing: 18, seed: 90_210, population: 512, generations: 16_384, finalists: 8, maxRuntimeMs: 500_000 });
 
 function peerColor(graph, environmentId, external) {
   if (external) return externalColor;

@@ -2,7 +2,7 @@
 
 The Algorithm B service is a Node.js HTTP server. It owns request validation, job scheduling and deduplication, progress snapshots, persistent hash caching, cache clearing, and health reporting. Layout work runs off the HTTP event loop in a `worker_threads` worker.
 
-The worker loads the shared TypeScript Algorithm B layout and exact-routing implementation directly. Candidate scoring currently runs in a deterministic Node.js CPU scorer; exact routes and geometry acceptance use the same TypeScript implementation as the public graph package. Results are persisted by normalized request hash and are returned to the browser as snapshots.
+The worker loads the shared TypeScript Algorithm B layout and exact-routing implementation directly. Candidate batches are compiled with project-local CUDA NVRTC and scored on the NVIDIA device through the CUDA driver; exact routes and geometry acceptance remain in the shared TypeScript implementation. The health endpoint identifies the native CUDA executor, and score responses report the GPU candidate count and elapsed device execution time. Oversized graphs are rejected explicitly instead of returning fabricated invalid candidates.
 
 ## Development
 
@@ -35,3 +35,13 @@ From `Frontend Engine/`:
 ```sh
 npm run backend:start
 ```
+
+## CUDA setup
+
+The backend needs an NVIDIA driver and Python 3. Install the pinned CUDA compiler/runtime wheels into the project-local vendor directory with:
+
+```sh
+python3 -m pip install --target vendor/cuda-nvrtc 'nvidia-cuda-nvrtc-cu12==12.9.86' 'nvidia-cuda-runtime-cu12==12.9.79'
+```
+
+The backend compiles its candidate kernel with NVRTC at runtime, so `nvcc` is not required. Set `PYTHON` to select a Python executable when `python3` is not the desired interpreter.

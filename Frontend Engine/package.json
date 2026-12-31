@@ -14,6 +14,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types Test/run-tests.mjs",
+    "research:precompute": "node --experimental-strip-types scripts/run-layout-experiment.mjs",
     "pack:algorithm": "node scripts/pack-algorithm.mjs"
   },
   "dependencies": {

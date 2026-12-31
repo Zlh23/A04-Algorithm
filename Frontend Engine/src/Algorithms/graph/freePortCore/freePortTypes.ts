@@ -1,6 +1,8 @@
 import type { PortPoint, PortRoute } from "./routeGeometry.ts";
 
 export type FreePortSide = "north" | "east" | "south" | "west";
+export type FreePortTargetBounds = { width: number; height: number };
+export type FreePortFlowDirection = "horizontal" | "vertical";
 export type FreePortGroup = { id: string; portIds: string[]; portLabels?: Record<string, string>; order: "fixed" | "variable"; direction?: "input" | "output" };
 export type FreePortContainerGroup = { id: string; label: string };
 export type FreePortNode = { id: string; label?: string; color?: string; width: number; height: number; groups: FreePortGroup[]; containerGroupId?: string };
@@ -8,7 +10,7 @@ export type FreePortPortEdge = { id: string; label?: string; bidirectional?: boo
 export type FreePortNodeEdge = { id: string; label?: string; bidirectional?: boolean; sourceNodeId: string; targetNodeId?: string; targetNodeIds?: string[] };
 export type FreePortEdge = FreePortPortEdge | FreePortNodeEdge;
 export type FreePortGraph = { nodes: FreePortNode[]; edges: FreePortEdge[]; containerGroups?: FreePortContainerGroup[] };
-export type FreePortRoutedGraph = Omit<FreePortGraph, "edges"> & { edges: FreePortPortEdge[] };
+export type FreePortRoutedGraph = Omit<FreePortGraph, "edges"> & { edges: FreePortPortEdge[]; targetBounds?: FreePortTargetBounds };
 export type FreePortPortRole = "input" | "output" | "unconnected";
 export type FreePortBounds = { x: number; y: number; width: number; height: number };
 export type FreePortLayout = {
@@ -52,9 +54,11 @@ export type FreePortLayout = {
     directionPreferencePenalty: number;
     spacingPreference: number;
     compactGapPenalty: number;
+    targetBounds?: FreePortTargetBounds;
+    flowDirection?: FreePortFlowDirection;
   };
-  geometryChecks?: { ok: boolean; withinTargetBounds?: boolean; pairwiseClear: boolean; laneClean: boolean; noParallelRouteOverlap?: boolean; atMostOneIntersectionPerPair?: boolean; portLabelsClean: boolean; portLabelCollisions: string[]; orthogonal: boolean; groupBoundaryClean?: boolean; groupBoundaryViolations?: string[]; routesClearOfNodes?: boolean; nodesOutsideGroups?: boolean };
-  geometryFailureIds?: { lane: string[]; orthogonal: string[]; node?: string[]; group?: string[] };
+  geometryChecks?: { ok: boolean; withinTargetBounds?: boolean; pairwiseClear: boolean; laneClean: boolean; noParallelRouteOverlap?: boolean; atMostOneIntersectionPerPair?: boolean; portLabelsClean: boolean; portLabelCollisions: string[]; outputSidesClean?: boolean; orthogonal: boolean; routeEndpointsClean?: boolean; groupBoundaryClean?: boolean; groupBoundaryViolations?: string[]; routesClearOfNodes?: boolean; nodesOutsideGroups?: boolean };
+  geometryFailureIds?: { lane: string[]; orthogonal: string[]; node?: string[]; group?: string[]; endpoint?: string[] };
   improvingNodeSwaps: number;
   improvingPortReorders: number;
   totalLength: number;

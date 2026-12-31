@@ -23,7 +23,7 @@ export function diagnostics() {
     stop: "",
     remaining: [] as string[],
     routerRejects: {} as Record<string, number>,
-    seedCandidates: [] as Array<{ index:number; valid:boolean; width:number; height:number; crossings:number }>,
+    seedCandidates: [] as Array<{ index:number; flowDirection?:"horizontal"|"vertical"; valid:boolean; width:number; height:number; crossings:number }>,
     beamRepairs: [] as Array<{ sourceCrossings:number; sourceHeight:number; bestCrossings:number; bestHeight:number; evaluations:number }>,
     height: { current: 0, chain: [] as string[] },
     blocked: {} as Record<string, number>,
@@ -106,7 +106,8 @@ export function* sequenceSeeds(graph: FreePortRoutedGraph, spacing: number, base
   // reached the broad layouts near the target 2:1 canvas shape.
   const meanWidth = order.reduce((sum, id) => sum + nodeById.get(id)!.width, 0) / Math.max(1, order.length);
   const meanHeight = order.reduce((sum, id) => sum + layoutNodeHeight(nodeById.get(id)!), 0) / Math.max(1, order.length);
-  const targetWidth = Math.sqrt(order.length * 2 * meanHeight / Math.max(1, meanWidth));
+  const bounds = graph.targetBounds ?? { width: 700, height: 700 };
+  const targetWidth = Math.sqrt(order.length * (bounds.width / bounds.height) * meanHeight / Math.max(1, meanWidth));
   const widths = Array.from({ length: order.length }, (_, index) => index + 1)
     .sort((a, b) => Math.abs(a / Math.ceil(order.length / a) - targetWidth / Math.ceil(order.length / targetWidth))
       - Math.abs(b / Math.ceil(order.length / b) - targetWidth / Math.ceil(order.length / targetWidth)) || a - b);

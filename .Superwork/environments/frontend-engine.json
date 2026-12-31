@@ -6,7 +6,8 @@
   "domainIds": [
     "layout",
     "controls",
-    "algorithms"
+    "algorithms",
+    "gpu-attempt"
   ],
   "deploymentConfigs": []
 }

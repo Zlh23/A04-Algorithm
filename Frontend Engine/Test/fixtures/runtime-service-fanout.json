@@ -1,0 +1,324 @@
+{
+  "nodes": [
+    {
+      "id": "component:runtime-component",
+      "label": "Application Runtime",
+      "color": "var(--color-distribution-12)",
+      "width": 165,
+      "height": 48,
+      "groups": [
+        {
+          "id": "outputs:component%3Aruntime-component",
+          "portIds": [
+            "out:component%3Aruntime-component:runtime-app-services"
+          ],
+          "portLabels": {
+            "out:component%3Aruntime-component:runtime-app-services": "宿主服务"
+          },
+          "order": "variable",
+          "direction": "output"
+        },
+        {
+          "id": "inputs:component%3Aruntime-component",
+          "portIds": [
+            "in:component%3Aruntime-component:out%3Adomain%253Aproject-model%3Aproject-command-runner",
+            "in:component%3Aruntime-component:out%3Adomain%253Aproject-model%3Aproject-file-codec",
+            "in:component%3Aruntime-component:out%3Adomain%253Aai%3Ac01d0c7a0ad04e2ba6bb77576e009015",
+            "in:component%3Aruntime-component:out%3Acomponent%253Aruntime-work%3Aruntime-job-scheduling",
+            "in:component%3Aruntime-component:out%3Acomponent%253Aruntime-log%3Aruntime-structured-logging",
+            "in:component%3Aruntime-component:out%3Acomponent%253Aapp-directories%3Aruntime-app-directories",
+            "in:component%3Aruntime-component:out%3Aexternal%253Aa01-devconsole-receiver%3Aa01-events"
+          ],
+          "order": "variable",
+          "direction": "input"
+        }
+      ],
+      "containerGroupId": "runtime"
+    },
+    {
+      "id": "component:runtime-work",
+      "label": "Work Scheduling",
+      "color": "var(--color-distribution-1)",
+      "width": 145,
+      "height": 48,
+      "groups": [
+        {
+          "id": "outputs:component%3Aruntime-work",
+          "portIds": [
+            "out:component%3Aruntime-work:runtime-job-scheduling"
+          ],
+          "portLabels": {
+            "out:component%3Aruntime-work:runtime-job-scheduling": "作业调度"
+          },
+          "order": "variable",
+          "direction": "output"
+        }
+      ],
+      "containerGroupId": "runtime"
+    },
+    {
+      "id": "component:runtime-log",
+      "label": "Logging",
+      "color": "var(--color-distribution-2)",
+      "width": 104,
+      "height": 48,
+      "groups": [
+        {
+          "id": "outputs:component%3Aruntime-log",
+          "portIds": [
+            "out:component%3Aruntime-log:runtime-structured-logging"
+          ],
+          "portLabels": {
+            "out:component%3Aruntime-log:runtime-structured-logging": "日志服务"
+          },
+          "order": "variable",
+          "direction": "output"
+        }
+      ],
+      "containerGroupId": "runtime"
+    },
+    {
+      "id": "component:app-directories",
+      "label": "Application Directories",
+      "color": "var(--color-distribution-3)",
+      "width": 215,
+      "height": 48,
+      "groups": [
+        {
+          "id": "outputs:component%3Aapp-directories",
+          "portIds": [
+            "out:component%3Aapp-directories:runtime-app-directories"
+          ],
+          "portLabels": {
+            "out:component%3Aapp-directories:runtime-app-directories": "应用目录"
+          },
+          "order": "variable",
+          "direction": "output"
+        }
+      ],
+      "containerGroupId": "runtime"
+    },
+    {
+      "id": "domain:project-model",
+      "label": "Project Model",
+      "color": "#8B5CF6",
+      "width": 133,
+      "height": 70,
+      "groups": [
+        {
+          "id": "outputs:domain%3Aproject-model",
+          "portIds": [
+            "out:domain%3Aproject-model:project-command-runner",
+            "out:domain%3Aproject-model:project-file-codec"
+          ],
+          "portLabels": {
+            "out:domain%3Aproject-model:project-command-runner": "工程命令",
+            "out:domain%3Aproject-model:project-file-codec": "文档编解码"
+          },
+          "order": "variable",
+          "direction": "output"
+        }
+      ]
+    },
+    {
+      "id": "domain:ai",
+      "label": "AI",
+      "color": "#D946EF",
+      "width": 104,
+      "height": 48,
+      "groups": [
+        {
+          "id": "outputs:domain%3Aai",
+          "portIds": [
+            "out:domain%3Aai:c01d0c7a0ad04e2ba6bb77576e009015"
+          ],
+          "portLabels": {
+            "out:domain%3Aai:c01d0c7a0ad04e2ba6bb77576e009015": "视觉分析"
+          },
+          "order": "variable",
+          "direction": "output"
+        },
+        {
+          "id": "inputs:domain%3Aai",
+          "portIds": [
+            "in:domain%3Aai:out%3Acomponent%253Aruntime-component%3Aruntime-app-services",
+            "in:domain%3Aai:out%3Acomponent%253Aruntime-work%3Aruntime-job-scheduling",
+            "in:domain%3Aai:out%3Acomponent%253Aruntime-log%3Aruntime-structured-logging",
+            "in:domain%3Aai:out%3Acomponent%253Aapp-directories%3Aruntime-app-directories"
+          ],
+          "order": "variable",
+          "direction": "input"
+        }
+      ]
+    },
+    {
+      "id": "domain:editor",
+      "label": "Editor",
+      "color": "#4A7CF7",
+      "width": 104,
+      "height": 34,
+      "groups": [
+        {
+          "id": "inputs:domain%3Aeditor",
+          "portIds": [
+            "in:domain%3Aeditor:out%3Acomponent%253Aruntime-component%3Aruntime-app-services",
+            "in:domain%3Aeditor:out%3Acomponent%253Aruntime-work%3Aruntime-job-scheduling",
+            "in:domain%3Aeditor:out%3Acomponent%253Aruntime-log%3Aruntime-structured-logging",
+            "in:domain%3Aeditor:out%3Acomponent%253Aapp-directories%3Aruntime-app-directories"
+          ],
+          "order": "variable",
+          "direction": "input"
+        }
+      ]
+    },
+    {
+      "id": "domain:automation",
+      "label": "Automation",
+      "color": "#10B981",
+      "width": 110,
+      "height": 34,
+      "groups": [
+        {
+          "id": "inputs:domain%3Aautomation",
+          "portIds": [
+            "in:domain%3Aautomation:out%3Acomponent%253Aruntime-component%3Aruntime-app-services",
+            "in:domain%3Aautomation:out%3Acomponent%253Aruntime-work%3Aruntime-job-scheduling"
+          ],
+          "order": "variable",
+          "direction": "input"
+        }
+      ]
+    },
+    {
+      "id": "domain:validation",
+      "label": "Validation",
+      "color": "#64748b",
+      "width": 106,
+      "height": 34,
+      "groups": [
+        {
+          "id": "inputs:domain%3Avalidation",
+          "portIds": [
+            "in:domain%3Avalidation:out%3Acomponent%253Aruntime-component%3Aruntime-app-services"
+          ],
+          "order": "variable",
+          "direction": "input"
+        }
+      ]
+    },
+    {
+      "id": "domain:media-pipeline",
+      "label": "Media Pipeline",
+      "color": "#06A6A6",
+      "width": 134,
+      "height": 34,
+      "groups": [
+        {
+          "id": "inputs:domain%3Amedia-pipeline",
+          "portIds": [
+            "in:domain%3Amedia-pipeline:out%3Acomponent%253Aruntime-log%3Aruntime-structured-logging",
+            "in:domain%3Amedia-pipeline:out%3Acomponent%253Aapp-directories%3Aruntime-app-directories"
+          ],
+          "order": "variable",
+          "direction": "input"
+        }
+      ]
+    },
+    {
+      "id": "external:a01-devconsole-receiver",
+      "label": "A01 DevConsole Receiver",
+      "color": "#a95ab8",
+      "width": 220,
+      "height": 48,
+      "groups": [
+        {
+          "id": "outputs:external%3Aa01-devconsole-receiver",
+          "portIds": [
+            "out:external%3Aa01-devconsole-receiver:a01-events"
+          ],
+          "portLabels": {
+            "out:external%3Aa01-devconsole-receiver:a01-events": "A01 Event"
+          },
+          "order": "variable",
+          "direction": "output"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "project-command-runner:runtime-component",
+      "label": "工程命令",
+      "sourcePortId": "out:domain%3Aproject-model:project-command-runner",
+      "targetPortId": "in:component%3Aruntime-component:out%3Adomain%253Aproject-model%3Aproject-command-runner"
+    },
+    {
+      "id": "project-file-codec:runtime-component",
+      "label": "文档编解码",
+      "sourcePortId": "out:domain%3Aproject-model:project-file-codec",
+      "targetPortId": "in:component%3Aruntime-component:out%3Adomain%253Aproject-model%3Aproject-file-codec"
+    },
+    {
+      "id": "c01d0c7a0ad04e2ba6bb77576e009015:runtime-component",
+      "label": "视觉分析",
+      "sourcePortId": "out:domain%3Aai:c01d0c7a0ad04e2ba6bb77576e009015",
+      "targetPortId": "in:component%3Aruntime-component:out%3Adomain%253Aai%3Ac01d0c7a0ad04e2ba6bb77576e009015"
+    },
+    {
+      "id": "fanout:runtime-app-services:editor-preferences-component",
+      "label": "宿主服务",
+      "sourcePortId": "out:component%3Aruntime-component:runtime-app-services",
+      "targetPortIds": [
+        "in:domain%3Aeditor:out%3Acomponent%253Aruntime-component%3Aruntime-app-services",
+        "in:domain%3Aai:out%3Acomponent%253Aruntime-component%3Aruntime-app-services",
+        "in:domain%3Aautomation:out%3Acomponent%253Aruntime-component%3Aruntime-app-services",
+        "in:domain%3Avalidation:out%3Acomponent%253Aruntime-component%3Aruntime-app-services"
+      ]
+    },
+    {
+      "id": "fanout:runtime-job-scheduling:runtime-component",
+      "label": "作业调度",
+      "sourcePortId": "out:component%3Aruntime-work:runtime-job-scheduling",
+      "targetPortIds": [
+        "in:component%3Aruntime-component:out%3Acomponent%253Aruntime-work%3Aruntime-job-scheduling",
+        "in:domain%3Aeditor:out%3Acomponent%253Aruntime-work%3Aruntime-job-scheduling",
+        "in:domain%3Aautomation:out%3Acomponent%253Aruntime-work%3Aruntime-job-scheduling",
+        "in:domain%3Aai:out%3Acomponent%253Aruntime-work%3Aruntime-job-scheduling"
+      ]
+    },
+    {
+      "id": "fanout:runtime-structured-logging:runtime-component",
+      "label": "日志服务",
+      "sourcePortId": "out:component%3Aruntime-log:runtime-structured-logging",
+      "targetPortIds": [
+        "in:component%3Aruntime-component:out%3Acomponent%253Aruntime-log%3Aruntime-structured-logging",
+        "in:domain%3Aeditor:out%3Acomponent%253Aruntime-log%3Aruntime-structured-logging",
+        "in:domain%3Amedia-pipeline:out%3Acomponent%253Aruntime-log%3Aruntime-structured-logging",
+        "in:domain%3Aai:out%3Acomponent%253Aruntime-log%3Aruntime-structured-logging"
+      ]
+    },
+    {
+      "id": "fanout:runtime-app-directories:runtime-component",
+      "label": "应用目录",
+      "sourcePortId": "out:component%3Aapp-directories:runtime-app-directories",
+      "targetPortIds": [
+        "in:component%3Aruntime-component:out%3Acomponent%253Aapp-directories%3Aruntime-app-directories",
+        "in:domain%3Aeditor:out%3Acomponent%253Aapp-directories%3Aruntime-app-directories",
+        "in:domain%3Aai:out%3Acomponent%253Aapp-directories%3Aruntime-app-directories",
+        "in:domain%3Amedia-pipeline:out%3Acomponent%253Aapp-directories%3Aruntime-app-directories"
+      ]
+    },
+    {
+      "id": "a01-events:runtime-component",
+      "label": "A01 Event",
+      "sourcePortId": "out:external%3Aa01-devconsole-receiver:a01-events",
+      "targetPortId": "in:component%3Aruntime-component:out%3Aexternal%253Aa01-devconsole-receiver%3Aa01-events"
+    }
+  ],
+  "containerGroups": [
+    {
+      "id": "runtime",
+      "label": "Runtime"
+    }
+  ]
+}

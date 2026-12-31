@@ -1,0 +1,18 @@
+.page { min-height: 100vh; padding: 24px clamp(16px, 4vw, 56px) 48px; color: #172033; background: #f5f7fa; }
+.header { max-width: 1200px; margin: 0 auto 18px; }
+.header h1 { margin: 0; font-size: 28px; }
+.header small { margin-left: 8px; color: #52627a; font-size: 16px; font-weight: 500; }
+.header p { margin: 6px 0 0; color: #52627a; }
+.controls, .summary { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; max-width: 1200px; margin: 12px auto; padding: 12px 16px; background: white; border: 1px solid #d8e0ea; border-radius: 8px; }
+.controls label { display: flex; align-items: center; gap: 7px; font-size: 14px; }
+.controls select, .controls button, .footer button { padding: 7px 10px; border: 1px solid #aebbc9; border-radius: 5px; background: white; color: inherit; }
+.summary { color: #35445b; font-size: 14px; }
+.summary strong { color: #15243a; }
+.canvas { width: min(100%, 1200px); min-height: 650px; height: min(74vh, 850px); margin: 0 auto; overflow: hidden; background: white; border: 1px solid #d8e0ea; border-radius: 8px; }
+.footer { display: flex; align-items: center; gap: 12px; max-width: 1200px; margin: 12px auto; }
+.footer input { flex: 1; }
+.footer button { cursor: pointer; }
+.footer button:disabled { opacity: .45; cursor: default; }
+.ids, .fingerprint, .note, .empty { max-width: 1200px; margin: 8px auto; color: #46546a; font-size: 13px; }
+.fingerprint { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.empty { padding: 30px 0; }

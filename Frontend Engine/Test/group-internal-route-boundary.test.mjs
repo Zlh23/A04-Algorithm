@@ -36,7 +36,7 @@ test("internal Group routes are contained and cannot touch or cross the frame", 
 
 test("Cursor Bridge debug graph routes every internal relation inside its Group", async () => {
   const input = JSON.parse(await readFile(new URL("./fixtures/cursor-bridge-group-boundary.json", import.meta.url), "utf8"));
-  const run = await layoutFreePortGraphGpu(input, { ...algorithmBExampleSearch, candidateScorer: scoreFreePortCandidatesOnNode });
+  const run = await layoutFreePortGraphGpu(input, { ...algorithmBExampleSearch, generations: 1024, candidateScorer: scoreFreePortCandidatesOnNode });
   const layout = run.result.optimized;
   assert.ok(run.hardValid && layout.geometryChecks.ok);
   assert.equal(layout.routes.length, input.edges.length);

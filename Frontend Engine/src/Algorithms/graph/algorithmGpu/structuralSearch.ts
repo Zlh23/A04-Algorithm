@@ -5,6 +5,7 @@ import {
   MIN_NODE_GAP_FOR_ROUTING,
 } from "../freePortCore/freePortGraph.ts";
 import type { FreePortRoutedGraph } from "../freePortCore/freePortTypes.ts";
+import type { FreePortTargetBounds } from "../freePortCore/freePortTypes.ts";
 import {
   inferFreePortSides,
   routeGpuCandidateWithPortSides,
@@ -15,8 +16,8 @@ type Axis = "x" | "y";
 type Metrics = { width: number; height: number; area: number };
 type Entry = { layout: Layout; costs: number[]; score: number };
 
-export function viewportCost(width: number, height: number) {
-  return Math.max(1, width / 720, height / 360) - 1;
+export function viewportCost(width: number, height: number, targetBounds: FreePortTargetBounds = { width: 700, height: 700 }) {
+  return Math.max(1, width / targetBounds.width, height / targetBounds.height) - 1;
 }
 
 // Preserve extremes as well as the best compromise. Only fully routed states
@@ -33,7 +34,7 @@ export function layoutArchive(measure: (layout: Layout) => Metrics, score: (layo
     const item = {
       layout,
       score: score(layout),
-      costs: [layout.crossings, viewportCost(f.width, f.height), f.area, layout.length + 52 * layout.bends],
+      costs: [layout.crossings, viewportCost(f.width, f.height, layout.targetBounds), f.area, layout.length + 52 * layout.bends],
     };
     const signature=JSON.stringify((["x","y"] as const).map(axis=>
        Object.keys(layout.positions).sort((a,b)=>layout.positions[a][axis]-layout.positions[b][axis])));
@@ -273,8 +274,10 @@ export function* fanoutBanks(graph: FreePortRoutedGraph, spacing: number) {
       const n = owner(e.sourcePortId),
         targets = freePortEdgeTargets(e);
       if (targets.length > 1 && providers.includes(n)) {
-        const i = providers.indexOf(n);
-        sides[e.sourcePortId] = i === 0 ? "west" : "east";
+        const peers = targets.map(port => positions[owner(port).id]);
+        const dx = peers.reduce((sum, point) => sum + point.x - positions[n.id].x, 0);
+        const dy = peers.reduce((sum, point) => sum + point.y - positions[n.id].y, 0);
+        sides[e.sourcePortId] = dx >= 0 ? "east" : "west";
       }
       for (const p of targets) {
         const b = owner(p);

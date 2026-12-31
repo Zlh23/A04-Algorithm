@@ -8,3 +8,7 @@ import "./port-alignment.test.mjs";
 import "./group-internal-route-boundary.test.mjs";
 import "./project-graph-019-route.test.mjs";
 import "./topology-search.test.mjs";
+import "./research-fixtures.test.mjs";
+import "./research-cache-profiles.test.mjs";
+
+import "./algorithm-b-checkpoint.test.mjs";

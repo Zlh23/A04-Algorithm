@@ -21,7 +21,7 @@ function orient(ax: number, ay: number, bx: number, by: number, cx: number, cy: 
 /** Deterministic Node.js candidate scorer used by the server-side Algorithm B path. */
 export function scoreFreePortCandidatesOnNode(input: CandidateScorerInput): CandidateScorerOutput {
   const started = performance.now();
-  const { nodeData, groupMembers, edgePairs, nodeCount, seed, sigma, spacing, population, center } = input;
+  const { nodeData, groupMembers, edgePairs, nodeCount, seed, sigma, spacing, population, center, targetBounds } = input;
   const scores = new Float32Array(population);
   const valid = new Uint8Array(population);
   const edgeCount = edgePairs.length / 2;
@@ -110,7 +110,7 @@ export function scoreFreePortCandidatesOnNode(input: CandidateScorerInput): Cand
     const width = Math.max(1, right - left + 2 * spacing);
     const height = Math.max(1, bottom - top + 2 * spacing);
     scores[candidate] = feasible
-      ? lineLength / 100000 + 0.12 * width * height / 259200 + Math.max(1,width/720,height/360) - 1
+      ? lineLength / 100000 + 0.12 * width * height / (targetBounds.width * targetBounds.height) + Math.max(1,width/targetBounds.width,height/targetBounds.height) - 1
         + overlapPenalty * 1200 + crossings * 0.03
       : 1000;
     valid[candidate] = feasible ? 1 : 0;

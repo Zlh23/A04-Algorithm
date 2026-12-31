@@ -4,7 +4,7 @@ import { layoutSatisfiesHardGeometry, nodesPairwiseClearAt, routeIdsWithSubSpaci
 import { routeCrossesNode, routingBoundsForEdge } from "../freePortCore/freePortRouting.ts";
 import { countOrthogonalRouteCrossings } from "../freePortCore/routeGeometry.ts";
 import type { PortPoint, PortRoute } from "../freePortCore/routeGeometry.ts";
-import type { FreePortBounds, FreePortRoutedGraph, FreePortSide } from "../freePortCore/freePortTypes.ts";
+import type { FreePortBounds, FreePortRoutedGraph, FreePortSide, FreePortTargetBounds } from "../freePortCore/freePortTypes.ts";
 
 type Rect=FreePortBounds;
 type RouteOrder="longest-first"|"shortest-first"|"input-order"|"reverse-input-order"|string[];
@@ -19,6 +19,9 @@ export type CandidateGeometry = {
   groupBounds: Record<string, Rect>;
   routes: PortRoute[];
   crossings: number;
+  flowDirection: "horizontal" | "vertical";
+  directionPreferencePenalty: number;
+  targetBounds: FreePortTargetBounds;
   length: number;
   bends: number;
   nodeOverlaps: number;
@@ -333,7 +336,40 @@ function routesCrossNodes(graph:FreePortRoutedGraph,routes:PortRoute[],bounds:Re
  }
  return [...new Set(violations)];
 }
-export function inferFreePortSides(graph:FreePortRoutedGraph,positions:Record<string,PortPoint>):Record<string,FreePortSide>{const owner=new Map<string,string>();graph.nodes.forEach(n=>n.groups.forEach(g=>g.portIds.forEach(p=>owner.set(p,n.id))));const deltas=new Map<string,PortPoint[]>();for(const e of graph.edges)for(const t of freePortEdgeTargets(e)){const a=positions[owner.get(e.sourcePortId)!],b=positions[owner.get(t)!];deltas.set(e.sourcePortId,[...(deltas.get(e.sourcePortId)??[]),{x:b.x-a.x,y:b.y-a.y}]);deltas.set(t,[...(deltas.get(t)??[]),{x:a.x-b.x,y:a.y-b.y}]);}const result:Record<string,FreePortSide>={};for(const node of graph.nodes)for(const group of node.groups)for(const port of group.portIds){const peers=deltas.get(port)??[],dx=peers.reduce((s,p)=>s+p.x,0),dy=peers.reduce((s,p)=>s+p.y,0);result[port]=isFreePortNodeEdgeAnchorGroup(group)?facingSide(dx,dy):group.direction==="output"?(dx>=0?"east":"west"):facingSide(dx,dy);}return result;}
+export function inferFreePortSides(graph:FreePortRoutedGraph,positions:Record<string,PortPoint>):Record<string,FreePortSide>{
+ const owner=new Map<string,string>();graph.nodes.forEach(n=>n.groups.forEach(g=>g.portIds.forEach(p=>owner.set(p,n.id))));const deltas=new Map<string,PortPoint[]>();for(const e of graph.edges)for(const t of freePortEdgeTargets(e)){const a=positions[owner.get(e.sourcePortId)!],b=positions[owner.get(t)!];deltas.set(e.sourcePortId,[...(deltas.get(e.sourcePortId)??[]),{x:b.x-a.x,y:b.y-a.y}]);deltas.set(t,[...(deltas.get(t)??[]),{x:a.x-b.x,y:a.y-b.y}]);}const result:Record<string,FreePortSide>={};for(const node of graph.nodes)for(const group of node.groups)for(const port of group.portIds){const peers=deltas.get(port)??[],dx=peers.reduce((s,p)=>s+p.x,0),dy=peers.reduce((s,p)=>s+p.y,0);result[port]=isFreePortNodeEdgeAnchorGroup(group)?facingSide(dx,dy):group.direction==="output"?(dx>=0?"east":"west"):facingSide(dx,dy);}return result;
+}
+
+function compareFlowDirections(graph: FreePortRoutedGraph, positions: Record<string, PortPoint>, sides: Record<string, FreePortSide>) {
+  const index = indexGraph(graph, DEFAULT_FREE_PORT_SPACING);
+  const score = (axis: "horizontal" | "vertical") => {
+    let penalty = 0;
+    for (const edge of graph.edges) {
+      if (edge.bidirectional) continue;
+      const sourceNode = index.nodeByPort.get(edge.sourcePortId);
+      if (!sourceNode) continue;
+      const source = positions[sourceNode.id];
+      for (const targetPortId of freePortEdgeTargets(edge)) {
+        const targetNode = index.nodeByPort.get(targetPortId);
+        if (!targetNode || targetNode.id === sourceNode.id) continue;
+        const target = positions[targetNode.id];
+        const delta = axis === "horizontal" ? target.x - source.x : target.y - source.y;
+        const dx = target.x - source.x;
+        const expectedSource: FreePortSide = axis === "horizontal" || Math.abs(dx) > 0.01 ? dx >= 0 ? "east" : "west" : sides[edge.sourcePortId];
+        const expectedTarget: FreePortSide = axis === "horizontal" ? dx >= 0 ? "west" : "east" : delta >= 0 ? "north" : "south";
+        if (delta < -0.01) penalty += 2;
+        if (Math.abs(delta) <= 0.01) penalty += 1;
+        if (sides[edge.sourcePortId] !== expectedSource) penalty += 1;
+        if (sides[targetPortId] !== expectedTarget) penalty += 1;
+      }
+    }
+    return penalty;
+  };
+  const horizontal = score("horizontal"), vertical = score("vertical");
+  return horizontal <= vertical
+    ? { flowDirection: "horizontal" as const, directionPreferencePenalty: horizontal }
+    : { flowDirection: "vertical" as const, directionPreferencePenalty: vertical };
+}
 
 // Each resolved graph is owned by one solve. Reuse grid searches across
 // permutations only when terminals, obstacles and group predicates agree.
@@ -429,9 +465,10 @@ export function routeGpuCandidateWithSides(graph:FreePortRoutedGraph,positions:R
 export function evaluateRoutes(graph: FreePortRoutedGraph, positions: CandidateGeometry["positions"], spacing: number,
   orders: CandidateGeometry["portOrders"], sides: CandidateGeometry["sides"], geometry: CandidateGeometry["geometry"],
   groupBounds: CandidateGeometry["groupBounds"], routes: PortRoute[], reject: (reason: string) => void = () => {}) {
- const geometryHard=layoutSatisfiesHardGeometry(graph,positions,routes,spacing,geometry.bounds,orders,sides),nodesOutsideGroups=nodesOutsideGroupFrames(graph,geometry.bounds,groupBounds,spacing),hard={...geometryHard,ok:geometryHard.ok&&nodesOutsideGroups};const crossings=routeCrossings(routes),length=routes.reduce((s,r)=>s+(r.sections??[{points:r.points}]).reduce((ss,section)=>ss+section.points.slice(1).reduce((v,p,i)=>v+Math.abs(p.x-section.points[i].x)+Math.abs(p.y-section.points[i].y),0),0),0);const bends=routes.reduce((s,r)=>s+(r.sections??[{points:r.points}]).reduce((ss,section)=>ss+section.points.slice(1,-1).filter((point,i)=>{const before=section.points[i],after=section.points[i+2];return(Math.abs(point.x-before.x)<.01)!==(Math.abs(after.x-point.x)<.01);}).length,0),0);let nodeOverlaps=0;for(let i=0;i<graph.nodes.length;i++)for(let j=i+1;j<graph.nodes.length;j++){const a=geometry.bounds[graph.nodes[i].id],b=geometry.bounds[graph.nodes[j].id];if(a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y)nodeOverlaps++;}const laneViolationRoutes=routeIdsWithSubSpacingClearance(routes,spacing);const nonOrthogonalRoutes=routes.filter(route=>(route.sections??[{points:route.points}]).some(section=>section.points.slice(1).some((point,i)=>Math.abs(point.x-section.points[i].x)>=0.01&&Math.abs(point.y-section.points[i].y)>=0.01))).map(route=>route.id);const nodeViolationRoutes=routesCrossNodes(graph,routes,geometry.bounds,spacing);
- if(!hard.ok||nodeViolationRoutes.length){if(!hard.pairwiseClear)reject("Node 间距验收");if(!hard.laneClean)reject("连线间距验收");if(!hard.portLabelsClean)reject("端口文字验收");if(!hard.orthogonal)reject("正交性验收");if(!hard.groupBoundaryClean)reject("Group 边界验收");if(!nodesOutsideGroups)reject("Group 外部 Node 留白验收");if(nodeViolationRoutes.length)reject("连线穿 Node 验收");}
- return{positions,portOrders:orders,sides,geometry,groupBounds,routes,crossings,length,bends,nodeOverlaps,laneViolationRoutes,nonOrthogonalRoutes,nodeViolationRoutes,nodesOutsideGroups,routesClearOfNodes:nodeViolationRoutes.length===0,hard};
+ const resolvedSides=geometry.sides;const geometryHard=layoutSatisfiesHardGeometry(graph,positions,routes,spacing,geometry.bounds,orders,resolvedSides),nodesOutsideGroups=nodesOutsideGroupFrames(graph,geometry.bounds,groupBounds,spacing),hard={...geometryHard,ok:geometryHard.ok&&nodesOutsideGroups};const crossings=routeCrossings(routes),length=routes.reduce((s,r)=>s+(r.sections??[{points:r.points}]).reduce((ss,section)=>ss+section.points.slice(1).reduce((v,p,i)=>v+Math.abs(p.x-section.points[i].x)+Math.abs(p.y-section.points[i].y),0),0),0);const bends=routes.reduce((s,r)=>s+(r.sections??[{points:r.points}]).reduce((ss,section)=>ss+section.points.slice(1,-1).filter((point,i)=>{const before=section.points[i],after=section.points[i+2];return(Math.abs(point.x-before.x)<.01)!==(Math.abs(after.x-point.x)<.01);}).length,0),0);let nodeOverlaps=0;for(let i=0;i<graph.nodes.length;i++)for(let j=i+1;j<graph.nodes.length;j++){const a=geometry.bounds[graph.nodes[i].id],b=geometry.bounds[graph.nodes[j].id];if(a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y)nodeOverlaps++;}const laneViolationRoutes=routeIdsWithSubSpacingClearance(routes,spacing);const nonOrthogonalRoutes=routes.filter(route=>(route.sections??[{points:route.points}]).some(section=>section.points.slice(1).some((point,i)=>Math.abs(point.x-section.points[i].x)>=0.01&&Math.abs(point.y-section.points[i].y)>=0.01))).map(route=>route.id);const nodeViolationRoutes=routesCrossNodes(graph,routes,geometry.bounds,spacing);
+ if(!hard.ok||nodeViolationRoutes.length){if(!hard.pairwiseClear)reject("Node 间距验收");if(!hard.laneClean)reject("连线间距验收");if(!hard.portLabelsClean)reject("端口文字验收");if(!hard.outputSidesClean)reject("输出端口方向必须为 East/West");if(!hard.orthogonal)reject("正交性验收");if(!hard.groupBoundaryClean)reject("Group 边界验收");if(!nodesOutsideGroups)reject("Group 外部 Node 留白验收");if(nodeViolationRoutes.length)reject("连线穿 Node 验收");}
+ const direction = compareFlowDirections(graph, positions, resolvedSides);
+ return{positions,portOrders:orders,sides:resolvedSides,geometry,groupBounds,routes,crossings,...direction,targetBounds:graph.targetBounds??{width:700,height:700},length,bends,nodeOverlaps,laneViolationRoutes,nonOrthogonalRoutes,nodeViolationRoutes,nodesOutsideGroups,routesClearOfNodes:nodeViolationRoutes.length===0,hard};
 }
 
 

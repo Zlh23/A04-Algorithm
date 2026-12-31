@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { createHash } from "node:crypto";
+import { spawn } from "node:child_process";
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { Worker } from "node:worker_threads";
 import path from "node:path";
@@ -18,6 +19,7 @@ const algorithmCacheVersions = {
   B: "algorithm-b-node-packing-v86",
 };
 const cacheRoot = path.resolve(process.env.ALGORITHM_B_CACHE_DIR || path.join(backendRoot, "data", "layout-cache"));
+const gpuPrototypeSnapshot = path.join(frontendRoot, "artifacts", "grid-gpu-prototype", "current.json");
 const jobsRoot = path.join(cacheRoot, "jobs");
 const records = new Map();
 const pending = [];
@@ -130,8 +132,13 @@ function validateRequest(request) {
   const options = request.options ?? {};
   if (!options || typeof options !== "object" || Array.isArray(options)) return "options must be a JSON object.";
   if (options.spacing !== undefined && (!Number.isFinite(options.spacing) || options.spacing <= 0)) return "options.spacing must be a finite positive number.";
+  const targetBounds = options.targetBounds;
+  if (targetBounds !== undefined && (!targetBounds || typeof targetBounds !== "object" || Array.isArray(targetBounds)
+    || !Number.isFinite(targetBounds.width) || targetBounds.width <= 0
+    || !Number.isFinite(targetBounds.height) || targetBounds.height <= 0)) return "options.targetBounds must contain finite positive width and height.";
+  if (options.maxRuntimeMs !== undefined && (!Number.isFinite(options.maxRuntimeMs) || options.maxRuntimeMs < 1000 || options.maxRuntimeMs > 500_000)) return "options.maxRuntimeMs must be between 1000 and 500000 ms.";
   const population = options.population ?? 512, generations = options.generations ?? 6, finalists = options.finalists ?? 8;
-  if (!Number.isInteger(population) || population < 64 || population > 2048 || !Number.isInteger(generations) || generations < 1 || generations > 12 || !Number.isInteger(finalists) || finalists < 1 || finalists > 12) return "Algorithm B options exceed the supported search bounds.";
+  if (!Number.isInteger(population) || population < 64 || population > 2048 || !Number.isInteger(generations) || generations < 1 || generations > 16384 || !Number.isInteger(finalists) || finalists < 1 || finalists > 24) return "Algorithm B options exceed the supported search bounds.";
   return null;
 }
 
@@ -167,8 +174,10 @@ worker.on("message", async message => {
     void pump();
     return;
   }
-  if (message.type === "startup-error") {
+  if (message.type === "startup-error" || message.type === "scorer-error") {
     workerError = message.message;
+    executor = null;
+    for (const [id, waiting] of waitingCommands) { waiting.reject(new Error(workerError)); waitingCommands.delete(id); }
     return;
   }
   const command = activeCommand;
@@ -211,6 +220,11 @@ worker.on("error", error => {
   }
   for (const [id, waiting] of waitingCommands) { waiting.reject(error); waitingCommands.delete(id); }
 });
+worker.on("exit", code => {
+  if (code !== 0) workerError = `Algorithm B worker exited (${code})`;
+  executor = null;
+  for (const [id, waiting] of waitingCommands) { waiting.reject(new Error(workerError || "Algorithm B worker exited.")); waitingCommands.delete(id); }
+});
 
 async function restoreJobs() {
   await mkdir(jobsRoot, { recursive: true });
@@ -251,6 +265,16 @@ async function handle(request, response) {
   const method = request.method || "GET";
   if (url.pathname === "/health" && method === "GET") {
     return json(response, 200, { service: "a04-algorithm-b-node-backend", buildVersion: "0.8.0", algorithm: "B", ready: Boolean(executor && !workerError), executor, error: workerError });
+  }
+  if (url.pathname === "/v1/prototypes/grid-gpu" && method === "GET") {
+    try {
+      const snapshot = JSON.parse(await readFile(gpuPrototypeSnapshot, "utf8"));
+      if (snapshot.prototype !== "isolated-all-gpu-grid-orthogonal-v2" || snapshot.inputContract !== "native-free-port-graph-v1" || typeof snapshot.runId !== "string" || !Array.isArray(snapshot.nodes) || !Array.isArray(snapshot.routes) || snapshot.checks?.groupBoundaryClean !== true || snapshot.checks?.metricErrors !== 0) return json(response, 500, { error: "Stored GPU prototype snapshot is invalid or has not passed native Port/Group/contact audits." });
+      return json(response, 200, snapshot);
+    } catch (error) {
+      if (error?.code === "ENOENT") return json(response, 404, { error: "No CUDA prototype snapshot has been saved yet." });
+      return json(response, 500, { error: `Cannot read GPU prototype snapshot: ${error instanceof Error ? error.message : String(error)}` });
+    }
   }
   if (url.pathname === "/v1/algorithm-b/examples" && method === "GET") {
     return json(response, 200, { examples: exampleSnapshots() });
@@ -324,10 +348,19 @@ const server = createServer((request, response) => {
     json(response, error?.status || 500, { error: error instanceof Error ? error.message : String(error) });
   });
 });
-server.listen(port, host, () => process.stdout.write(`[backend] Algorithm B Node service listening on http://${host}:${port}\n`));
+let cacheWarmer;
+server.listen(port, host, () => {
+  process.stdout.write(`[backend] Algorithm B Node service listening on http://${host}:${port}\n`);
+  cacheWarmer = spawn(process.execPath, ["--experimental-strip-types", path.join(frontendRoot, "scripts", "ensure-layout-cache.mjs")], { cwd: frontendRoot, env: process.env, stdio: "inherit" });
+  cacheWarmer.once("error", error => process.stderr.write(`[backend] Could not start layout cache preparation: ${error.message}\n`));
+  cacheWarmer.once("exit", (code, signal) => {
+    if (code !== 0) process.stderr.write(`[backend] Layout cache preparation stopped (${signal || code}).\n`);
+  });
+});
 
 for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, () => {
   server.close();
+  cacheWarmer?.kill("SIGTERM");
   void worker.terminate();
   process.exit(0);
 });

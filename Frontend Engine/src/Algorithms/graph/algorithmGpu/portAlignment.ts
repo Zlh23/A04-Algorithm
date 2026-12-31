@@ -10,7 +10,7 @@ const transverse = (side: FreePortSide): Axis =>
 
 // A fractional displacement can introduce two bends. Search exact port coordinates
 // that a shrinking step size is unlikely to hit, including each leaf of a fanout.
-function* alignmentMoves(graph: FreePortRoutedGraph, candidate: CandidateGeometry, spacing: number) {
+function* alignmentMoves(graph: FreePortRoutedGraph, candidate: CandidateGeometry, spacing: number): Generator<{ id: string; axis: Axis; delta: number; votes?: number; sides: Record<string, FreePortSide> }> {
   const index = indexGraph(graph, spacing);
   const { nodeByPort } = index;
   const { ports, sides } = candidate.geometry;
@@ -73,8 +73,9 @@ function* alignmentMoves(graph: FreePortRoutedGraph, candidate: CandidateGeometr
     for (const target of freePortEdgeTargets(edge)) {
       const b = nodeByPort.get(target)!;
       if (a === b) continue;
+      const dx = ports[edge.sourcePortId].x - candidate.positions[b.id].x;
       const dy = ports[edge.sourcePortId].y - candidate.positions[b.id].y;
-      const next: FreePortSide = dy < 0 ? "north" : "south";
+      const next: FreePortSide = Math.abs(dx) >= Math.abs(dy) ? dx < 0 ? "west" : "east" : dy < 0 ? "north" : "south";
       if (next !== sides[target] && Math.abs(dy) > candidate.geometry.bounds[b.id].height / 2) {
         yield { id: b.id, axis: "y" as const, delta: 0, sides: { ...candidate.sides, [target]: next } };
       }
@@ -89,19 +90,20 @@ function* alignmentMoves(graph: FreePortRoutedGraph, candidate: CandidateGeometr
     for (const target of freePortEdgeTargets(edge)) {
       const b = nodeByPort.get(target)!;
       if (a === b) continue;
-      const left = candidate.geometry.bounds[a.id], right = candidate.geometry.bounds[b.id];
-      const forward = left.x + left.width <= right.x;
-      if (!forward && right.x + right.width > left.x) continue;
-      const sourceSide = forward ? "east" : "west";
-      const targetSide = forward ? "west" : "east";
+      const dx = candidate.positions[b.id].x - candidate.positions[a.id].x;
+      const dy = candidate.positions[b.id].y - candidate.positions[a.id].y;
+      const horizontal = Math.abs(dx) >= Math.abs(dy);
+      const sourceSide: FreePortSide = dx >= 0 ? "east" : "west";
+      const targetSide: FreePortSide = horizontal ? dx >= 0 ? "west" : "east" : dy >= 0 ? "north" : "south";
+      const transverseAxis = horizontal ? "y" : "x";
       if (sides[source] === sourceSide && sides[target] === targetSide) continue;
       const facing: Record<string, FreePortSide> = { ...candidate.sides, [source]: sourceSide, [target]: targetSide };
       const measured = geometryFor(graph, index, candidate.positions, candidate.portOrders, facing);
-      const delta = measured.ports[target].y - measured.ports[source].y;
-      yield { id: a.id, axis: "y" as const, delta: 0, sides: facing };
+      const delta = measured.ports[target][transverseAxis] - measured.ports[source][transverseAxis];
+      yield { id: a.id, axis: transverseAxis, delta: 0, sides: facing };
       if (Math.abs(delta) >= 0.01) {
-        yield { id: a.id, axis: "y" as const, delta, sides: facing };
-        yield { id: b.id, axis: "y" as const, delta: -delta, sides: facing };
+        yield { id: a.id, axis: transverseAxis, delta, sides: facing };
+        yield { id: b.id, axis: transverseAxis, delta: -delta, sides: facing };
       }
     }
   }

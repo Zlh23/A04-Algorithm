@@ -1,7 +1,7 @@
 import { layoutFreePortGraphGpu, type AlgorithmGpuResult, type GpuLayoutProgress } from "./algorithmGpu/freePortLayoutGpu.ts";
-import type { FreePortGraph } from "./freePortCore/freePortTypes.ts";
+import type { FreePortGraph, FreePortTargetBounds } from "./freePortCore/freePortTypes.ts";
 
-type LayoutMessage = { graph: FreePortGraph; options: { spacing: number; seed: number; population: number; generations: number; finalists: number } };
+type LayoutMessage = { graph: FreePortGraph; options: { spacing: number; targetBounds?: FreePortTargetBounds; seed: number; population: number; generations: number; finalists: number; maxRuntimeMs?: number } };
 type LayoutResponse = { progress?: GpuLayoutProgress; result?: AlgorithmGpuResult; error?: string };
 
 self.addEventListener("message", async (event: MessageEvent<LayoutMessage>) => {

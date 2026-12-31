@@ -34,11 +34,12 @@ function SearchDetails({ report }: { report?: BackendLayout["diagnostics"] }) {
 function Metrics({ result, elapsed, elapsedLabel, workMeta, showGpu = false }: { result: FreePortLayoutResult; elapsed?: number; elapsedLabel?: string; workMeta?: BackendLayout; showGpu?: boolean }) {
   const layout = result.optimized;
   const routerMetrics = workMeta?.routerMetrics?.routeCandidateCalls ? workMeta.routerMetrics : undefined;
-  const widthError = layout.graphBounds.width - 720, heightError = layout.graphBounds.height - 360;
+  const targetBounds = layout.quality?.targetBounds ?? { width: 700, height: 700 };
+  const widthError = layout.graphBounds.width - targetBounds.width, heightError = layout.graphBounds.height - targetBounds.height;
   return <dl className={styles.algorithmBMetrics}>
     <div><dt>交叉</dt><dd>{layout.crossings}</dd></div>
     <div><dt>占地</dt><dd>{Math.round(layout.graphBounds.width)} × {Math.round(layout.graphBounds.height)}</dd></div>
-    <div><dt>相对 720 × 360 偏差</dt><dd>宽 {widthError >= 0 ? "+" : "−"}{Math.round(Math.abs(widthError))} · 高 {heightError >= 0 ? "+" : "−"}{Math.round(Math.abs(heightError))}</dd></div>
+    <div><dt>相对 {targetBounds.width} × {targetBounds.height} 评分目标</dt><dd>宽 {widthError >= 0 ? "+" : "−"}{Math.round(Math.abs(widthError))} · 高 {heightError >= 0 ? "+" : "−"}{Math.round(Math.abs(heightError))}</dd></div>
     <div><dt>面积</dt><dd>{Math.round(layout.graphBounds.width * layout.graphBounds.height).toLocaleString()}</dd></div>
     <div><dt>总线长</dt><dd>{Math.round(layout.totalLength ?? 0).toLocaleString()}</dd></div>
     <div><dt>转折</dt><dd>{layout.quality?.bends ?? "—"}</dd></div>

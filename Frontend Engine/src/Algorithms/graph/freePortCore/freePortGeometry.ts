@@ -149,7 +149,12 @@ export function geometryFor(graph: FreePortRoutedGraph, index: IndexedGraph, pos
     sides[group.id] = inferredSide;
     // Side search chooses every visible Port independently. Prefer that
     // per-Port candidate over a group-level inferred/seed side.
-    for (const portId of group.portIds) sides[portId] = sideChoices[portId] ?? sideChoices[group.id] ?? inferredSide;
+    for (const portId of group.portIds) {
+      const requested = sideChoices[portId] ?? sideChoices[group.id] ?? inferredSide;
+      sides[portId] = group.direction === "output" && !isFreePortNodeEdgeAnchorGroup(group)
+        ? requested === "east" || requested === "west" ? requested : inferredSide
+        : requested;
+    }
   }
   const bounds: Record<string, FreePortBounds> = {};
   for (const node of graph.nodes) {

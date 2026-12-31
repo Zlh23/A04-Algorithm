@@ -44,6 +44,12 @@
         "environmentId": "frontend-engine",
         "name": "Algorithms",
         "accent": "#16a34a"
+      },
+      {
+        "id": "gpu-attempt",
+        "environmentId": "frontend-engine",
+        "name": "GPU尝试",
+        "accent": "#6587B6"
       }
     ],
     "interfaces": [
